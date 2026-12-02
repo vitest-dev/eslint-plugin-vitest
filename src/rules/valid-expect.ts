@@ -6,7 +6,11 @@ import {
   isFunction,
   isSupportedAccessor,
 } from '../utils'
-import { parseVitestFnCallWithReason } from '../utils/parse-vitest-fn-call'
+import {
+  type KnownMemberExpressionProperty,
+  parseVitestFnCall,
+  parseVitestFnCallWithReason,
+} from '../utils/parse-vitest-fn-call'
 import { ModifierName } from '../utils/types'
 import { parsePluginSettings } from '../utils/parse-plugin-settings'
 
@@ -21,6 +25,12 @@ export type MESSAGE_IDS =
   | 'promisesWithAsyncAssertionsMustBeAwaited'
 
 const defaultAsyncMatchers = ['toReject', 'toResolve']
+
+const hasPromiseModifier = (modifiers: KnownMemberExpressionProperty[]) =>
+  modifiers.some((modifier) => {
+    const name = getAccessorValue(modifier)
+    return name === ModifierName.resolves || name === ModifierName.rejects
+  })
 
 /**
  * Async assertions might be called in Promise
@@ -94,7 +104,9 @@ const findTopMostMatcherCallExpression = (
   return topMostMatcherCallExpression
 }
 
-function getParentIfThenified(node: TSESTree.Node): TSESTree.Node {
+function getParentIfThenified(
+  node: TSESTree.CallExpression,
+): TSESTree.CallExpression {
   const grandParentNode = node.parent?.parent
 
   if (
@@ -334,31 +346,17 @@ export default createEslintRule<
           })
         }
 
-        if (expect.arguments.length > maxArgs) {
-          // if expect(value, "message") and expect(value, `${message}`), it is valid usage
-          // Note: 2nd argument should be string, not a variable in current implementation
-          if (expect.arguments.length === 2) {
-            //  expect(value, "string literal")
-            const isSecondArgString =
-              expect.arguments[1].type === AST_NODE_TYPES.Literal &&
-              typeof expect.arguments[1].value === 'string'
-            // expect(value, `template literal`)
-            const isSecondArgTemplateLiteral =
-              expect.arguments[1].type === AST_NODE_TYPES.TemplateLiteral
-            // expect.poll(fn, { timeout }) and expect.element(el, { timeout })
-            // accept an options object as their second argument
-            const takesOptionsArg =
-              vitestFnCall.expectApiName === 'poll' ||
-              vitestFnCall.expectApiName === 'element'
-            if (
-              isSecondArgString ||
-              isSecondArgTemplateLiteral ||
-              takesOptionsArg
-            ) {
-              return
-            }
-          }
+        // Expect accepts a literal error message. Poll and element accept options.
+        const secondArgument = expect.arguments[1]
+        const acceptsSecondArgument =
+          expect.arguments.length === 2 &&
+          ((secondArgument.type === AST_NODE_TYPES.Literal &&
+            typeof secondArgument.value === 'string') ||
+            secondArgument.type === AST_NODE_TYPES.TemplateLiteral ||
+            vitestFnCall.expectApiName === 'poll' ||
+            vitestFnCall.expectApiName === 'element')
 
+        if (expect.arguments.length > maxArgs && !acceptsSecondArgument) {
           const { start } = expect.arguments[maxArgs].loc
           const { end } = expect.arguments[expect.arguments.length - 1].loc
 
@@ -388,13 +386,8 @@ export default createEslintRule<
           matcherCallExpression,
         )
         const shouldBeAwaited =
-          vitestFnCall.modifiers.some((modifier) => {
-            const value = getAccessorValue(modifier)
-
-            return (
-              value === ModifierName.resolves || value === ModifierName.rejects
-            )
-          }) || asyncMatchers.includes(getAccessorValue(matcher))
+          hasPromiseModifier(vitestFnCall.modifiers) ||
+          asyncMatchers.includes(getAccessorValue(matcher))
 
         if (!parentNode?.parent || !shouldBeAwaited) return
 
@@ -402,6 +395,27 @@ export default createEslintRule<
           parentNode.parent.type === AST_NODE_TYPES.ArrayExpression
 
         const targetNode = getParentIfThenified(parentNode)
+        const outerExpect = targetNode.parent
+        if (
+          outerExpect?.type === AST_NODE_TYPES.CallExpression &&
+          outerExpect.arguments[0] === targetNode
+        ) {
+          const outerMatcher = findTopMostMatcherCallExpression(outerExpect)
+          const outerCall = parseVitestFnCall(
+            getParentIfThenified(outerMatcher),
+            context,
+          )
+          if (
+            outerCall?.type === 'expect' &&
+            outerCall.expectCall === outerExpect &&
+            outerCall.expectApiName === null &&
+            hasPromiseModifier(outerCall.modifiers)
+          ) {
+            // The outer assertion handles the promise and has its own await check.
+            return
+          }
+        }
+
         const finalNode =
           findPromiseCallExpressionNode(targetNode) || targetNode
 
