@@ -133,5 +133,16 @@ ruleTester.run(rule.name, rule, {
         },
       ],
     },
+    {
+      code: '(window as any).fetch = vi.fn()',
+      output:
+        "vi.spyOn((window as any), 'fetch').mockImplementation(() => undefined)",
+      errors: [
+        {
+          messageId: 'useViSpayOn',
+          type: AST_NODE_TYPES.AssignmentExpression,
+        },
+      ],
+    },
   ],
 })
