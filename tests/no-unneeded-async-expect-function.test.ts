@@ -85,6 +85,13 @@ ruleTester.run(rule.name, rule, {
       await expect(async() => [await Promise.reject(2)]).rejects.toThrow(2);
     })
     `,
+    `
+    it('pass without resolves or rejects', async () => {
+      await expect(async () => {
+        await doSomethingAsync();
+      }).not.toThrow();
+    })
+    `,
   ],
   invalid: [
     {
@@ -230,6 +237,27 @@ ruleTester.run(rule.name, rule, {
         {
           endColumn: 12,
           column: 24,
+          messageId: 'noAsyncWrapperForExpectedPromise',
+        },
+      ],
+    },
+    {
+      code: `
+      it('should be fixed for resolves', async () => {
+        await expect(async () => {
+          await doSomethingAsync();
+        }).resolves.not.toThrow();
+      })
+      `,
+      output: `
+      it('should be fixed for resolves', async () => {
+        await expect(doSomethingAsync()).resolves.not.toThrow();
+      })
+      `,
+      errors: [
+        {
+          endColumn: 10,
+          column: 22,
           messageId: 'noAsyncWrapperForExpectedPromise',
         },
       ],
