@@ -10,7 +10,7 @@
 
 ## Rule Details
 
-Disallow wrapping `expect` calls with unnecessary `async` functions when the awaited call can be passed directly. If the only statement inside the `async` wrapper is `await someCall()`, pass `someCall()` straight to `expect` instead.
+Disallow wrapping `expect` calls with unnecessary `async` functions when the awaited call can be passed directly. If the only statement inside the `async` wrapper is `await someCall()` and the assertion uses `resolves` or `rejects`, pass `someCall()` straight to `expect` instead.
 
 Examples of **incorrect** code for this rule:
 
