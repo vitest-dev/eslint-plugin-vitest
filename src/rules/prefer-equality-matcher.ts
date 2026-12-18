@@ -1,4 +1,5 @@
-import { TSESLint, AST_NODE_TYPES } from '@typescript-eslint/utils'
+import { AST_NODE_TYPES } from '@typescript-eslint/types'
+import type { TSESLint } from '@typescript-eslint/utils'
 import { createEslintRule, getAccessorValue } from '../utils'
 import {
   getFirstMatcherArg,

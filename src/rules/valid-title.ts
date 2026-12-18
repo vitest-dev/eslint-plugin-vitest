@@ -1,9 +1,6 @@
-import {
-  AST_NODE_TYPES,
-  ESLintUtils,
-  JSONSchema,
-  TSESTree,
-} from '@typescript-eslint/utils'
+import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/types'
+import type { JSONSchema } from '@typescript-eslint/utils'
+import { getParserServices } from '@typescript-eslint/utils/eslint-utils'
 import {
   createEslintRule,
   getAccessorValue,
@@ -255,7 +252,7 @@ export default createEslintRule<Options, MESSAGE_IDS>({
         const getArgumentType = () => {
           if (!settings.typecheck) return null
 
-          const services = ESLintUtils.getParserServices(context)
+          const services = getParserServices(context)
           return services.getTypeAtLocation(argument)
         }
 

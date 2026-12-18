@@ -1,4 +1,5 @@
-import { AST_NODE_TYPES, ESLintUtils, TSESTree } from '@typescript-eslint/utils'
+import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/types'
+import { getParserServices } from '@typescript-eslint/utils/eslint-utils'
 import type ts from 'typescript'
 import { createEslintRule, getAccessorValue, isStringNode } from '../utils'
 import {
@@ -90,7 +91,7 @@ export default createEslintRule<Options, MESSAGE_IDS>({
     ) => {
       if (!settings.typecheck) return false
 
-      const services = ESLintUtils.getParserServices(context)
+      const services = getParserServices(context)
       return [expression.left, expression.right].some(
         (operand) => !isNumericType(services.getTypeAtLocation(operand)),
       )

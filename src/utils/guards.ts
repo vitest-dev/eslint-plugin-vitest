@@ -1,4 +1,4 @@
-import { AST_NODE_TYPES, TSESTree } from '@typescript-eslint/utils'
+import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/types'
 import { VITEST_GLOBALS } from './valid-vitest-globals'
 
 export const isVitestImport = (node: TSESTree.ImportDeclaration): boolean => {
