@@ -150,6 +150,32 @@ ruleTester.run(rule.name, rule, {
       `,
       filename: 'myFunction.test.ts',
     },
+    {
+      code: `
+        import { rule } from "./rule"
+        ruleTester.run(rule.name, rule, {})
+      `,
+      filename: 'myFunction.test.ts',
+    },
+    {
+      code: `
+        import { myFunction } from "./myFunction"
+        it(myFunction.name, () => {})
+      `,
+      filename: 'myFunction.test.ts',
+    },
+    {
+      code: `
+        import { foo } from "./myFunction"
+        describe(foo.name, () => {})
+      `,
+      filename: 'myFunction.test.ts',
+      settings: {
+        vitest: {
+          typecheck: true,
+        },
+      },
+    },
   ],
   invalid: [
     {
@@ -250,6 +276,92 @@ ruleTester.run(rule.name, rule, {
       output: `
         import { validatorFunction } from "./myFunction"
         describe(validatorFunction, () => {})
+      `,
+      settings: {
+        vitest: {
+          typecheck: true,
+        },
+      },
+    },
+    {
+      code: `
+        import { myFunction } from "./myFunction"
+        describe.skip(myFunction.name, () => {})
+      `,
+      errors: [
+        {
+          column: 23,
+          endColumn: 38,
+          line: 3,
+          messageId: 'preferFunction',
+        },
+      ],
+      filename: 'myFunction.test.ts',
+      output: `
+        import { myFunction } from "./myFunction"
+        describe.skip(myFunction, () => {})
+      `,
+    },
+    {
+      code: `
+        import { myFunction } from "./myFunction"
+        describe.each([1, 2])(myFunction.name, () => {})
+      `,
+      errors: [
+        {
+          column: 31,
+          endColumn: 46,
+          line: 3,
+          messageId: 'preferFunction',
+        },
+      ],
+      filename: 'myFunction.test.ts',
+      output: `
+        import { myFunction } from "./myFunction"
+        describe.each([1, 2])(myFunction, () => {})
+      `,
+    },
+    {
+      code: `
+        import { myFunction } from "./myFunction"
+        describe(myFunction.name, () => {})
+      `,
+      errors: [
+        {
+          column: 18,
+          endColumn: 33,
+          line: 3,
+          messageId: 'preferFunction',
+        },
+      ],
+      filename: 'myFunction.test.ts',
+      output: `
+        import { myFunction } from "./myFunction"
+        describe(myFunction, () => {})
+      `,
+      settings: {
+        vitest: {
+          typecheck: true,
+        },
+      },
+    },
+    {
+      code: `
+        import { Reducable } from "./class"
+        describe(Reducable.name, () => {})
+      `,
+      errors: [
+        {
+          column: 18,
+          endColumn: 32,
+          line: 3,
+          messageId: 'preferFunction',
+        },
+      ],
+      filename: 'myFunction.test.ts',
+      output: `
+        import { Reducable } from "./class"
+        describe(Reducable, () => {})
       `,
       settings: {
         vitest: {
