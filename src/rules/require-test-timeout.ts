@@ -2,7 +2,7 @@ import { Scope } from '@typescript-eslint/scope-manager'
 import { createEslintRule, getAccessorValue } from '../utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
 import { getScope } from '../utils/scope'
-import { AST_NODE_TYPES, TSESTree } from '@typescript-eslint/utils'
+import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/types'
 export const RULE_NAME = 'require-test-timeout'
 export type MESSAGE_ID = 'missingTimeout'
 export type Options = []

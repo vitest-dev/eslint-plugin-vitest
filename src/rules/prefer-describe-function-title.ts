@@ -1,4 +1,5 @@
-import { AST_NODE_TYPES, ESLintUtils } from '@typescript-eslint/utils'
+import { AST_NODE_TYPES } from '@typescript-eslint/types'
+import { getParserServices } from '@typescript-eslint/utils/eslint-utils'
 import {
   DefinitionType,
   type Definition,
@@ -107,7 +108,7 @@ export default createEslintRule<Options, MESSAGE_IDS>({
 
         const settings = parsePluginSettings(context.settings)
         if (settings.typecheck) {
-          const services = ESLintUtils.getParserServices(context)
+          const services = getParserServices(context)
           const type = services.getTypeAtLocation(scopedFunction.node)
 
           if (!isClassOrFunctionType(type)) {

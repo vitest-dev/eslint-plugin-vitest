@@ -1,11 +1,8 @@
 // mostly adopted from https://github.com/jest-community/eslint-plugin-jest/blob/main/src/rules/utils/accessors.ts
 // initial license: https://github.com/jest-community/eslint-plugin-jest/blob/main/LICENSE
-import {
-  TSESLint,
-  AST_NODE_TYPES,
-  ESLintUtils,
-  TSESTree,
-} from '@typescript-eslint/utils'
+import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/types'
+import type { TSESLint } from '@typescript-eslint/utils'
+import { RuleCreator } from '@typescript-eslint/utils/eslint-utils'
 import {
   KnownMemberExpression,
   ParsedExpectVitestFnCall,
@@ -16,7 +13,7 @@ export interface PluginDocs {
   requiresTypeChecking?: boolean
 }
 
-export const createEslintRule = ESLintUtils.RuleCreator<PluginDocs>(
+export const createEslintRule = RuleCreator<PluginDocs>(
   (name) =>
     `https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/${name}.md`,
 )

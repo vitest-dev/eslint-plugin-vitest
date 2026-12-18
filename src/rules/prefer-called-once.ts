@@ -3,7 +3,7 @@ import {
   getFirstMatcherArg,
   parseVitestFnCall,
 } from '../utils/parse-vitest-fn-call'
-import { AST_NODE_TYPES, TSESTree } from '@typescript-eslint/utils'
+import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/types'
 
 const RULE_NAME = 'prefer-called-once'
 type MESSAGE_IDS = 'preferCalledOnce'

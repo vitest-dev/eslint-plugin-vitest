@@ -1,4 +1,5 @@
-import { TSESLint, AST_NODE_TYPES, TSESTree } from '@typescript-eslint/utils'
+import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/types'
+import type { TSESLint } from '@typescript-eslint/utils'
 import {
   AccessorNode,
   createEslintRule,
