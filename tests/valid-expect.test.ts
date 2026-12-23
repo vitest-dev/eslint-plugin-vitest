@@ -40,6 +40,9 @@ ruleTester.run(rule.name, rule, {
     'test("valid-expect", () => { return expect(Promise.resolve(2)).resolves.toBeDefined(); });',
     'test("valid-expect", () => { return expect(Promise.reject(2)).rejects.toBeDefined(); });',
     'test("valid-expect", async () => { await expect(Promise.resolve(2)).not.resolves.toBeDefined(); });',
+    'test("valid-expect", async () => { await expect(expect(promise).resolves.toBe(2)).rejects.toThrow(); });',
+    'test("valid-expect", async () => { await expect(expect(promise).resolves.toBe(2), "message").rejects.toThrow(); });',
+    'test("valid-expect", () => { return expect(expect(promise).resolves.toBe(1)).resolves.toBeDefined(); });',
     'test("valid-expect", async () => { await expect(Promise.reject(2)).not.rejects.toBeDefined(); });',
     'test("valid-expect", () => { return expect(Promise.resolve(2)).resolves.not.toBeDefined(); });',
     'test("valid-expect", () => { return expect(Promise.resolve(2)).rejects.not.toBeDefined(); });',
@@ -310,6 +313,30 @@ ruleTester.run(rule.name, rule, {
     },
   ],
   invalid: [
+    {
+      code: 'test("valid-expect", async () => { expect(expect(promise).resolves.toBe(2), "message").rejects.toThrow(); });',
+      output:
+        'test("valid-expect", async () => { await expect(expect(promise).resolves.toBe(2), "message").rejects.toThrow(); });',
+      errors: [{ messageId: 'asyncMustBeAwaited' }],
+    },
+    {
+      code: 'test("valid-expect", async () => { expect(expect(promise).resolves.toBe(1), `hello ${name}`).resolves.toBeDefined(); });',
+      output:
+        'test("valid-expect", async () => { await expect(expect(promise).resolves.toBe(1), `hello ${name}`).resolves.toBeDefined(); });',
+      errors: [{ messageId: 'asyncMustBeAwaited' }],
+    },
+    {
+      code: 'test("valid-expect", async () => { expect(expect(promise).resolves.toBe(2)).rejects.toThrow(); });',
+      output:
+        'test("valid-expect", async () => { await expect(expect(promise).resolves.toBe(2)).rejects.toThrow(); });',
+      errors: [{ messageId: 'asyncMustBeAwaited' }],
+    },
+    {
+      code: 'test("valid-expect", async () => { expect(expect(promise).resolves.toBe(1)).toBeDefined(); });',
+      output:
+        'test("valid-expect", async () => { expect(await expect(promise).resolves.toBe(1)).toBeDefined(); });',
+      errors: [{ messageId: 'asyncMustBeAwaited' }],
+    },
     {
       code: 'expect().toBe(2);',
       options: [{ minArgs: undefined, maxArgs: undefined }],
