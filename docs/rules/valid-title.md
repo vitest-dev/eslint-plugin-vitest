@@ -34,7 +34,7 @@ This rule has an object option:
       "ignoreTypeOfDescribeName": false,
       "allowArguments": false,
       "disallowedWords": ["skip", "only"],
-      "mustNotMatch": ["^\\s+$", "^\\s*\\d+\\s*$"],
+      "mustNotMatch": ["^(?:\\s+|\\s*\\d+\\s*)$", "Use a descriptive title"],
       "mustMatch": ["^\\s*\\w+\\s*$"]
     }
   ]
@@ -113,19 +113,19 @@ describe('foo', () => {
 
 ### `mustNotMatch`
 
-An array of regex strings that are not allowed in the test title.
+Rejects titles that match the regex pattern.
 
-Examples of **incorrect** code for this rule with the `{ "mustNotMatch": ["^\\s+$", "^\\s*\\d+\\s*$"] }` option:
+A regex string, `[pattern]`, or `[pattern, message]` applies to all `describe`, `it`, and `test` titles. The optional message replaces the default diagnostic.
+
+To configure individual functions, use an object with `describe`, `it`, or `test` keys. Each key accepts any of the same three forms. Omitted keys have no matcher for this option.
+
+Examples of **incorrect** code for this rule with the `{ "mustNotMatch": ["^(?:\\s+|\\s*\\d+\\s*)$", "Use a descriptive title"] }` option:
 
 ```js
-describe('foo', () => {
-  it('  ', () => {
-    expect(1).toBe(1)
-  })
-})
+it('123', () => {})
 ```
 
-Examples of **correct** code for this rule with the `{ "mustNotMatch": ["^\\s+$", "^\\s*\\d+\\s*$"] }` option:
+Examples of **correct** code for this rule with the `{ "mustNotMatch": ["^(?:\\s+|\\s*\\d+\\s*)$", "Use a descriptive title"] }` option:
 
 ```js
 describe('foo', () => {
@@ -137,27 +137,13 @@ describe('foo', () => {
 
 ### `mustMatch`
 
-An array of regex strings that are required in the test title.
+Requires titles to match the regex pattern.
 
-If you specify an array of regex strings, the check is performed on `describe`, `test` and `it` titles.
+A regex string, `[pattern]`, or `[pattern, message]` applies to all `describe`, `it`, and `test` titles. The optional message replaces the default diagnostic.
 
-For more granular control, you can specify an object with the following properties :
-
-- `describe`: an array of regex strings that are required in the `describe` title.
-- `test`: an array of regex strings that are required in the `test` title.
-- `it`: an array of regex strings that are required in the `it` title.
+To configure individual functions, use an object with `describe`, `it`, or `test` keys. Each key accepts any of the same three forms. Omitted keys have no matcher for this option.
 
 Examples of **incorrect** code for this rule with the `{ "mustMatch": ["^\\s*\\w+\\s*$"] }` option:
-
-```js
-describe('foo', () => {
-  it('  ', () => {
-    expect(1).toBe(1)
-  })
-})
-```
-
-Examples of **correct** code for this rule with the `{ "mustMatch": ["^\\s*\\w+\\s*$"] }` option:
 
 ```js
 describe('foo', () => {
@@ -167,12 +153,22 @@ describe('foo', () => {
 })
 ```
 
-Examples of **incorrect** code for this rule with the `{ "mustMatch": { "it": ["^should .+\.$"] } }` option:
+Examples of **correct** code for this rule with the `{ "mustMatch": ["^\\s*\\w+\\s*$"] }` option:
 
 ```js
-// The describe title is checked with the default regex, so it's valid
 describe('foo', () => {
-  // This check fails because the title does not match the regex
+  it('addition', () => {
+    expect(1).toBe(1)
+  })
+})
+```
+
+Examples of **incorrect** code for this rule with the `{ "mustMatch": { "it": ["^should .+\\.$"] } }` option:
+
+```js
+// The omitted describe key leaves this title unchecked by mustMatch.
+describe('foo', () => {
+  // The it title fails the configured pattern.
   it('Should be a number', () => {
     expect(1).toBe(1)
   })
@@ -182,9 +178,9 @@ describe('foo', () => {
 Examples of **correct** code for this rule with the `{ "mustMatch": { "describe": ["^\\s*\\w+\\s*$"] } }` option:
 
 ```js
-// The describe title is checked with the default regex, so it's valid
+// The describe title matches the configured pattern.
 describe('foo', () => {
-  // This check succeeds because the title matches the regex
+  // The omitted it key leaves this title unchecked by mustMatch.
   it('should be a number.', () => {
     expect(1).toBe(1)
   })
