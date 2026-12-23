@@ -5,9 +5,9 @@ import { createEslintRule } from '.'
 import {
   AST_NODE_TYPES,
   AST_TOKEN_TYPES,
-  TSESLint,
-  TSESTree,
-} from '@typescript-eslint/utils'
+  type TSESTree,
+} from '@typescript-eslint/types'
+import type { TSESLint } from '@typescript-eslint/utils'
 import * as astUtils from './ast-utils'
 
 export const enum PaddingType {

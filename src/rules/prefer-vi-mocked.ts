@@ -1,4 +1,4 @@
-import { AST_NODE_TYPES, TSESTree } from '@typescript-eslint/utils'
+import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/types'
 import { createEslintRule } from '../utils'
 import { followTypeAssertionChain } from '../utils/ast-utils'
 
