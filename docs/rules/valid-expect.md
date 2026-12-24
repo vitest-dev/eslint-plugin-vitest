@@ -8,18 +8,24 @@
 
 <!-- end auto-generated rule header -->
 
+## Rationale
+
+A malformed `expect` usually passes silently instead of failing: `expect(value)` without a matcher, or a matcher that is referenced but not called, asserts nothing, and an async assertion (`.resolves` / `.rejects`) that is neither awaited nor returned can settle after the test has already finished. This rule catches these mistakes.
+
+## Rule Details
+
 This rule triggers a warning if `expect` is called with no argument or with more than one argument. You change that behavior by setting the `minArgs` and `maxArgs` options.
 
 ### Options
 
 <!-- begin auto-generated rule options list -->
 
-| Name            | Description                                          | Type     |
-| :-------------- | :--------------------------------------------------- | :------- |
-| `alwaysAwait`   | Require awaiting every async assertion.              | Boolean  |
-| `asyncMatchers` | Matchers that should be considered async assertions. | String[] |
-| `maxArgs`       | Maximum number of arguments allowed for `expect`.    | Number   |
-| `minArgs`       | Minimum number of arguments allowed for `expect`.    | Number   |
+| Name            | Description                                          | Type     | Default                   |
+| :-------------- | :--------------------------------------------------- | :------- | :------------------------ |
+| `alwaysAwait`   | Require awaiting every async assertion.              | Boolean  | `false`                   |
+| `asyncMatchers` | Matchers that should be considered async assertions. | String[] | [`toReject`, `toResolve`] |
+| `maxArgs`       | Maximum number of arguments allowed for `expect`.    | Number   | `1`                       |
+| `minArgs`       | Minimum number of arguments allowed for `expect`.    | Number   | `1`                       |
 
 <!-- end auto-generated rule options list -->
 

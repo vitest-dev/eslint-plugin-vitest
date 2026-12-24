@@ -62,11 +62,7 @@ interface ModifiersAndMatcher {
 }
 
 type ExpectChainKind =
-  | 'expect-api'
-  | 'language-chain'
-  | 'modifier'
-  | 'matcher'
-  | 'unknown'
+  'expect-api' | 'language-chain' | 'modifier' | 'matcher' | 'unknown'
 
 interface ExpectChain {
   kind: ExpectChainKind
@@ -97,8 +93,7 @@ export interface ParsedExpectVitestFnCall
 }
 
 export type ParsedVitestFnCall =
-  | ParsedGeneralVitestFnCall
-  | ParsedExpectVitestFnCall
+  ParsedGeneralVitestFnCall | ParsedExpectVitestFnCall
 
 export const isTypeOfVitestFnCall = (
   node: TSESTree.CallExpression,
@@ -129,11 +124,10 @@ export const parseVitestFnCallWithReason = (
   node: TSESTree.CallExpression,
   context: TSESLint.RuleContext<string, readonly unknown[]>,
 ): ParsedVitestFnCall | Reason | null => {
-  let parsedVitestFnCall = parseVitestFnCallCache.get(node)
+  // `has` rather than a truthy check: `null` (not a vitest call) is the most common result and must be cached too
+  if (parseVitestFnCallCache.has(node)) return parseVitestFnCallCache.get(node)!
 
-  if (parsedVitestFnCall) return parsedVitestFnCall
-
-  parsedVitestFnCall = parseVitestFnCallWithReasonInner(node, context)
+  const parsedVitestFnCall = parseVitestFnCallWithReasonInner(node, context)
 
   parseVitestFnCallCache.set(node, parsedVitestFnCall)
 
@@ -155,6 +149,23 @@ const determineVitestFnType = (name: string): VitestFnType => {
   if (Object.prototype.hasOwnProperty.call(HookName, name)) return 'hook'
 
   return 'unknown'
+}
+
+/**
+ * The hook name of a member-form hook registration such as `test.beforeAll(...)`,
+ * or `null` if the chain is not one.
+ *
+ * Vitest exposes every lifecycle hook as a member of the test API, which is how
+ * a suite gets typed access to the fixtures of an extended test.
+ */
+const getMemberHookName = (links: string[]): string | null => {
+  if (links.length !== 2) return null
+
+  const [head, member] = links
+
+  if (!Object.prototype.hasOwnProperty.call(TestCaseName, head)) return null
+
+  return Object.prototype.hasOwnProperty.call(HookName, member) ? member : null
 }
 
 const hasInvalidExpectChain = (
@@ -500,13 +511,15 @@ const parseVitestFnCallWithReasonInner = (
   )
     return null
 
+  const memberHookName = getMemberHookName(links)
+
   const parsedVitestFnCall: Omit<ParsedVitestFnCall, 'type'> = {
-    name,
+    name: memberHookName ?? name,
     head: { ...resolved, node: first },
     members: rest as KnownMemberExpressionProperty[],
   }
 
-  const type = determineVitestFnType(name)
+  const type = determineVitestFnType(memberHookName ?? name)
 
   if (type === 'expect' || type === 'expectTypeOf') {
     const topMostCallExpression = findTopMostCallExpression(node)
@@ -824,8 +837,7 @@ type TSTypeCastExpression<
 > = AsExpressionChain<Expression> | TypeAssertionChain<Expression>
 
 export type MaybeTypeCast<Expression extends TSESTree.Expression> =
-  | TSTypeCastExpression<Expression>
-  | Expression
+  TSTypeCastExpression<Expression> | Expression
 
 const isTypeCastExpression = <Expression extends TSESTree.Expression>(
   node: MaybeTypeCast<Expression>,

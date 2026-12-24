@@ -22,6 +22,21 @@ ruleTester.run(rule.name, rule, {
      }
      expect(true).toBe(false);
     });`,
+    'if (/foo/.test(value)) {}',
+    'if (enabled && /foo/.test(value)) {}',
+    'if (!/foo/.test(value)) {}',
+    'if (a && b && /foo/.test(value)) {}',
+    'if (enabled && options.it) {}',
+    'if (enabled && options.describe) {}',
+    `function shouldSkip(value) {
+      if (enabled && /foo/.test(value)) {
+        return true
+      }
+      return false
+    }
+    it('foo', () => {
+      expect(shouldSkip('bar')).toBe(false)
+    })`,
   ],
   invalid: [
     {
@@ -53,6 +68,40 @@ ruleTester.run(rule.name, rule, {
     });
     }
    });`,
+      errors: [{ messageId: 'noConditionalTests' }],
+    },
+    {
+      code: 'if (true) it("foo", () => {})',
+      errors: [{ messageId: 'noConditionalTests' }],
+    },
+    {
+      code: 'if (true) {} else { test("foo", () => {}) }',
+      errors: [{ messageId: 'noConditionalTests' }],
+    },
+    {
+      code: 'if (true) { it.skip("foo", () => {}) }',
+      errors: [{ messageId: 'noConditionalTests' }],
+    },
+    {
+      code: 'if (true) { it.each([1, 2])("foo %d", () => {}) }',
+      errors: [{ messageId: 'noConditionalTests' }],
+    },
+    {
+      code: `if (true) {
+        describe("foo", () => {
+          it("bar", () => {})
+        })
+      }`,
+      errors: [{ messageId: 'noConditionalTests', line: 2 }],
+    },
+    {
+      code: `describe("foo", () => {
+        if (true) {
+          for (const n of [1, 2]) {
+            it(\`bar \${n}\`, () => {})
+          }
+        }
+      })`,
       errors: [{ messageId: 'noConditionalTests' }],
     },
   ],

@@ -55,7 +55,7 @@ const getAutoFixMockImplementation = (
 
   return argSource
     ? `.mockImplementation(${argSource})`
-    : '.mockImplementation()'
+    : '.mockImplementation(() => undefined)'
 }
 
 export default createEslintRule<Options, MESSAGE_IDS>({
@@ -97,10 +97,15 @@ export default createEslintRule<Options, MESSAGE_IDS>({
               context,
             )
 
+            const tokenAfterObject = context.sourceCode.getTokenAfter(
+              left.object,
+              (token) => token.value !== ')',
+            )!
+
             return [
               fixer.insertTextBefore(left, 'vi.spyOn('),
               fixer.replaceTextRange(
-                [left.object.range[1], left.property.range[0]],
+                [tokenAfterObject.range[0], left.property.range[0]],
                 `, ${lefPropQuote}`,
               ),
               fixer.replaceTextRange(

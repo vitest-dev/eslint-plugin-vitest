@@ -2,6 +2,7 @@ import { TSESLint, AST_NODE_TYPES, TSESTree } from '@typescript-eslint/utils'
 import {
   createEslintRule,
   getNodeName,
+  getTestCallbackArg,
   isFunction,
   isSupportedAccessor,
 } from '../utils'
@@ -12,9 +13,7 @@ import {
 
 const RULE_NAME = 'no-done-callback'
 export type MessageIds =
-  | 'noDoneCallback'
-  | 'suggestWrappingInPromise'
-  | 'useAwaitInsteadOfCallback'
+  'noDoneCallback' | 'suggestWrappingInPromise' | 'useAwaitInsteadOfCallback'
 export type Options = []
 
 const findCallbackArg = (
@@ -30,7 +29,7 @@ const findCallbackArg = (
     return node.arguments[0]
 
   if (vitestFnCall?.type === 'test' && node.arguments.length >= 2)
-    return node.arguments[1]
+    return getTestCallbackArg(node) ?? null
 
   return null
 }

@@ -1,5 +1,12 @@
-import { AST_NODE_TYPES, ESLintUtils } from '@typescript-eslint/utils'
-import { DefinitionType } from '@typescript-eslint/scope-manager'
+import {
+  AST_NODE_TYPES,
+  ESLintUtils,
+  type TSESTree,
+} from '@typescript-eslint/utils'
+import {
+  DefinitionType,
+  type Definition,
+} from '@typescript-eslint/scope-manager'
 import { createEslintRule } from '../utils'
 import { parsePluginSettings } from '../utils/parse-plugin-settings'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
@@ -9,6 +16,44 @@ import { isClassOrFunctionType } from '../utils/types'
 const RULE_NAME = 'prefer-describe-function-title'
 export type MESSAGE_IDS = 'preferFunction'
 export type Options = []
+
+/**
+ * Is this import binding type-only (`import type { x }` / `import { type x }`)?
+ *
+ * Such a binding is erased at compile time, so the identifier does not exist as a
+ * value at runtime and cannot be passed to `describe`.
+ */
+function isTypeOnlyImport(definition: Definition): boolean {
+  if (definition.type !== DefinitionType.ImportBinding) {
+    return false
+  }
+
+  return (
+    definition.parent.importKind === 'type' ||
+    (definition.node.type === AST_NODE_TYPES.ImportSpecifier &&
+      definition.node.importKind === 'type')
+  )
+}
+
+/** Returns `x` for the titles `'x'` and `x.name`. */
+function getDescribedName(
+  title: TSESTree.CallExpressionArgument,
+): string | undefined {
+  if (title.type === AST_NODE_TYPES.Literal) {
+    return typeof title.value === 'string' ? title.value : undefined
+  }
+
+  if (
+    title.type === AST_NODE_TYPES.MemberExpression &&
+    title.object.type === AST_NODE_TYPES.Identifier &&
+    title.property.type === AST_NODE_TYPES.Identifier &&
+    title.property.name === 'name'
+  ) {
+    return title.object.name
+  }
+
+  return undefined
+}
 
 export default createEslintRule<Options, MESSAGE_IDS>({
   name: RULE_NAME,
@@ -32,51 +77,21 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           return
         }
 
-        const scope = getModuleScope(context, node)
         const [argument] = node.arguments
+        const describedName = getDescribedName(argument)
         if (
-          argument.type === AST_NODE_TYPES.MemberExpression &&
-          argument.object.type === AST_NODE_TYPES.Identifier &&
-          argument.property.type === AST_NODE_TYPES.Identifier
-        ) {
-          const identifierName = argument.object.name
-          const scopedFunction = scope?.set.get(identifierName)?.defs[0]
-          if (
-            scopedFunction?.type !== DefinitionType.ImportBinding ||
-            argument.property.name !== 'name'
-          ) {
-            return
-          }
-
-          context.report({
-            node: argument,
-            messageId: 'preferFunction',
-            fix(fixer) {
-              return fixer.replaceText(argument, identifierName)
-            },
-          })
-          return
-        }
-
-        if (
-          argument.type !== AST_NODE_TYPES.Literal ||
-          typeof argument.value !== 'string'
+          describedName === undefined ||
+          parseVitestFnCall(node, context)?.type !== 'describe'
         ) {
           return
         }
 
-        const describedTitle = argument.value
-        // if (!context.filename.includes(`${describedTitle}.`)) {
-        //   return
-        // }
-
-        const vitestFnCall = parseVitestFnCall(node, context)
-        if (vitestFnCall?.type !== 'describe') {
-          return
-        }
-
-        const scopedFunction = scope?.set.get(describedTitle)?.defs[0]
-        if (scopedFunction?.type !== DefinitionType.ImportBinding) {
+        const scope = getModuleScope(context, node)
+        const scopedFunction = scope?.set.get(describedName)?.defs[0]
+        if (
+          scopedFunction?.type !== DefinitionType.ImportBinding ||
+          isTypeOnlyImport(scopedFunction)
+        ) {
           return
         }
 
@@ -94,7 +109,7 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           node: argument,
           messageId: 'preferFunction',
           fix(fixer) {
-            return fixer.replaceText(argument, describedTitle)
+            return fixer.replaceText(argument, describedName)
           },
         })
       },

@@ -1,6 +1,7 @@
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
-import { createEslintRule, isFunction } from '../utils'
+import { createEslintRule, getAccessorValue, isFunction } from '../utils'
+import { ModifierName } from '../utils/types'
 
 const RULE_NAME = 'no-unneeded-async-expect-function'
 
@@ -71,6 +72,20 @@ export default createEslintRule({
         const [awaitNode] = parent.arguments
 
         if (!awaitNode || !isFunction(awaitNode)) {
+          return
+        }
+
+        // only `resolves` and `rejects` work with the promise itself; other
+        // matchers such as `toThrow` need the function
+        if (
+          !vitestFnCall.modifiers.some((modifier) => {
+            const value = getAccessorValue(modifier)
+
+            return (
+              value === ModifierName.resolves || value === ModifierName.rejects
+            )
+          })
+        ) {
           return
         }
 

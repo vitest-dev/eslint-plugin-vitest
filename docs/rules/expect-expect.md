@@ -6,6 +6,10 @@
 
 <!-- end auto-generated rule header -->
 
+## Rationale
+
+A test without any assertion passes as long as it does not throw, so it can give a false sense of coverage. Requiring at least one assertion makes sure the test actually checks something.
+
 ## Rule Details
 
 This rule aims to enforce having at least one expectation in test body to ensure that the test is actually testing something.
@@ -37,10 +41,10 @@ If you're using Vitest's [type-testing feature](https://vitest.dev/guide/testing
 
 <!-- begin auto-generated rule options list -->
 
-| Name                           | Description                                                 | Type     |
-| :----------------------------- | :---------------------------------------------------------- | :------- |
-| `additionalTestBlockFunctions` | Additional functions that should be treated as test blocks. | String[] |
-| `assertFunctionNames`          | List of function names treated as assertions.               | String[] |
+| Name                           | Description                                                 | Type     | Default              |
+| :----------------------------- | :---------------------------------------------------------- | :------- | :------------------- |
+| `additionalTestBlockFunctions` | Additional functions that should be treated as test blocks. | String[] | `[]`                 |
+| `assertFunctionNames`          | List of function names treated as assertions.               | String[] | [`expect`, `assert`] |
 
 <!-- end auto-generated rule options list -->
 
