@@ -168,6 +168,16 @@ const getMemberHookName = (links: string[]): string | null => {
   return Object.prototype.hasOwnProperty.call(HookName, member) ? member : null
 }
 
+/**
+ * Whether the chain overrides fixtures, such as `test.override(...)`. It can be
+ * repeated because `test.override` returns the test API, and it never defines a
+ * test case.
+ */
+const isFixtureOverride = ([head, ...members]: string[]): boolean =>
+  Object.prototype.hasOwnProperty.call(TestCaseName, head) &&
+  members.length > 0 &&
+  members.every((member) => member === 'override')
+
 const hasInvalidExpectChain = (
   chains: ExpectChain[],
   matcherIndex: number,
@@ -500,6 +510,7 @@ const parseVitestFnCallWithReasonInner = (
   const name = resolved.original ?? resolved.local
 
   const links = [name, ...rest.map(getAccessorValue)]
+  const overridesFixture = isFixtureOverride(links)
 
   if (
     resolved.type !== 'testContext' &&
@@ -507,6 +518,7 @@ const parseVitestFnCallWithReasonInner = (
     name !== 'vitest' &&
     name !== 'expect' &&
     name !== 'expectTypeOf' &&
+    !overridesFixture &&
     !ValidVitestFnCallChains.has(links.join('.'))
   )
     return null
@@ -519,7 +531,9 @@ const parseVitestFnCallWithReasonInner = (
     members: rest as KnownMemberExpressionProperty[],
   }
 
-  const type = determineVitestFnType(memberHookName ?? name)
+  const type = overridesFixture
+    ? 'unknown'
+    : determineVitestFnType(memberHookName ?? name)
 
   if (type === 'expect' || type === 'expectTypeOf') {
     const topMostCallExpression = findTopMostCallExpression(node)
