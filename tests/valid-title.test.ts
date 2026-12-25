@@ -577,6 +577,8 @@ ruleTester.run(rule.name, rule, {
     'test.concurrent(`${foo}`, function () {})',
     'test.scoped({})',
     'it.scoped({})',
+    'test.override({})',
+    'it.override("", "value")',
     "it('foo', function () {})",
     'it.each([])()',
     "it.concurrent('foo', function () {})",

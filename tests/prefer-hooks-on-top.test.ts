@@ -48,6 +48,16 @@ ruleTester.run(rule.name, rule, {
     });
      `,
     `
+    describe('foo', () => {
+      test.override('port', 8080).override('debug', false);
+      beforeEach(() => {});
+
+      test('bar', () => {
+        someFn();
+      });
+    });
+     `,
+    `
     import { test as baseTest } from 'vitest'
 
     const test = baseTest.extend({})
