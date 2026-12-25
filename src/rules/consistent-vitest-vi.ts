@@ -100,19 +100,16 @@ export default createEslintRule<[Partial<{ fn: UtilName }>], MESSAGE_ID>({
           return
         }
 
-        if (!isSupportedAccessor(vitestFnCall.head.node, oppositeUtilKeyword)) {
+        const headNode = vitestFnCall.head.node
+        if (!isSupportedAccessor(headNode, oppositeUtilKeyword)) {
           return
         }
 
-        const replaceNode =
-          node.callee.type === AST_NODE_TYPES.MemberExpression
-            ? node.callee.object
-            : node.callee
         context.report({
-          node: replaceNode,
+          node: headNode,
           data: { utilKeyword, oppositeUtilKeyword },
           messageId: 'consistentUtil',
-          fix: (fixer) => fixer.replaceText(replaceNode, utilKeyword),
+          fix: (fixer) => fixer.replaceText(headNode, utilKeyword),
         })
       },
     }
