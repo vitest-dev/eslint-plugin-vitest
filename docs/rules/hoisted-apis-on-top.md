@@ -22,7 +22,7 @@ if (condition) {
 
 ```js
 if (condition) {
-  vi.unmock('some-module', () => {})
+  vi.unmock('some-module')
 }
 ```
 
@@ -57,7 +57,7 @@ describe('suite', () => {
 ```
 
 ```js
-vi.unmock(() => {})
+vi.unmock('some-module')
 
 if (condition) {
   // ...
