@@ -90,5 +90,17 @@ ruleTester.run(rule.name, rule, {
       ],
       output: 'expect(fn).resolves.toHaveBeenCalledOnce();',
     },
+    {
+      code: 'expect(fn).toHaveBeenCalledTimes(\n  1,\n);',
+      errors: [
+        {
+          messageId: 'preferCalledOnce',
+          data: { replacedMatcherName: 'toHaveBeenCalledOnce' },
+          column: 12,
+          line: 1,
+        },
+      ],
+      output: 'expect(fn).toHaveBeenCalledOnce(\n  );',
+    },
   ],
 })
