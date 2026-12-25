@@ -154,6 +154,24 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: 'it.skip.each([1])("foo", () => {});',
+      options: [{ fn: TestCaseName.test }],
+      output: 'test.skip.each([1])("foo", () => {});',
+      errors: [{ messageId: 'consistentMethod' }],
+    },
+    {
+      code: 'it.concurrent.skip.each`a`("foo", () => {});',
+      options: [{ fn: TestCaseName.test }],
+      output: 'test.concurrent.skip.each`a`("foo", () => {});',
+      errors: [{ messageId: 'consistentMethod' }],
+    },
+    {
+      code: 'describe("suite", () => { it.concurrent.skip("foo") })',
+      options: [{ fn: TestCaseName.test }],
+      output: 'describe("suite", () => { test.concurrent.skip("foo") })',
+      errors: [{ messageId: 'consistentMethodWithinDescribe' }],
+    },
+    {
       code: 'it("shows error", () => {});',
       options: [{ fn: TestCaseName.test }],
       output: 'test("shows error", () => {});',

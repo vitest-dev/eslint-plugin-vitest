@@ -1,5 +1,5 @@
 import { AST_NODE_TYPES, TSESLint, TSESTree } from '@typescript-eslint/utils'
-import { createEslintRule } from '../utils'
+import { AccessorNode, createEslintRule } from '../utils'
 import {
   isTypeOfVitestFnCall,
   parseVitestFnCall,
@@ -11,13 +11,13 @@ export type MessageIds = 'consistentMethod' | 'consistentMethodWithinDescribe'
 
 const buildFixer =
   (
-    callee: TSESTree.Expression,
+    head: AccessorNode,
     nodeName: string,
     preferredTestKeyword: TestCaseName.test | TestCaseName.it,
   ) =>
   (fixer: TSESLint.RuleFixer) => [
     fixer.replaceText(
-      callee.type === AST_NODE_TYPES.MemberExpression ? callee.object : callee,
+      head,
       getPreferredNodeName(nodeName, preferredTestKeyword),
     ),
   ]
@@ -167,20 +167,10 @@ export default createEslintRule<
           return
         }
 
-        const funcNode =
-          node.callee.type === AST_NODE_TYPES.TaggedTemplateExpression
-            ? node.callee.tag
-            : node.callee.type === AST_NODE_TYPES.CallExpression
-              ? node.callee.callee
-              : node.callee
-
-        const renameTarget =
-          funcNode.type === AST_NODE_TYPES.MemberExpression
-            ? funcNode.object
-            : funcNode
+        const headNode = vitestFnCall.head.node
         const isAliasedCall =
-          renameTarget.type === AST_NODE_TYPES.Identifier &&
-          renameTarget.name !== vitestFnCall.name
+          headNode.type === AST_NODE_TYPES.Identifier &&
+          headNode.name !== vitestFnCall.name
 
         if (
           vitestFnCall.type === 'test' &&
@@ -195,7 +185,7 @@ export default createEslintRule<
             messageId: 'consistentMethod',
             fix: isAliasedCall
               ? null
-              : buildFixer(funcNode, vitestFnCall.name, testFnKeyWork),
+              : buildFixer(headNode, vitestFnCall.name, testFnKeyWork),
           })
         } else if (
           vitestFnCall.type === 'test' &&
@@ -213,7 +203,7 @@ export default createEslintRule<
             fix: isAliasedCall
               ? null
               : buildFixer(
-                  funcNode,
+                  headNode,
                   vitestFnCall.name,
                   testKeywordWithinDescribe,
                 ),
