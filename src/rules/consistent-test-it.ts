@@ -1,5 +1,9 @@
 import { AST_NODE_TYPES, TSESLint, TSESTree } from '@typescript-eslint/utils'
-import { createEslintRule } from '../utils'
+import {
+  createEslintRule,
+  getAccessorValue,
+  isSupportedAccessor,
+} from '../utils'
 import {
   isTypeOfVitestFnCall,
   parseVitestFnCall,
@@ -38,6 +42,12 @@ function getOppositeTestKeyword(test: TestCaseName.test | TestCaseName.it) {
 
   return TestCaseName.test
 }
+
+// `.extend()` and `.scoped()` set up fixtures, only calling their result defines a test
+const isFixtureMember = (node: TSESTree.Node | undefined) =>
+  node?.type === AST_NODE_TYPES.MemberExpression &&
+  isSupportedAccessor(node.property) &&
+  ['extend', 'scoped'].includes(getAccessorValue(node.property))
 
 export default createEslintRule<
   [
@@ -119,6 +129,17 @@ export default createEslintRule<
                   ? testFnDisabled
                   : `${testFnDisabled} as ${preferredLocalName}`
 
+              // these are not reported on their own, so rename them with the import
+              const fixtureFixes = isAliased
+                ? []
+                : sourceCode
+                    .getDeclaredVariables(specifier)
+                    .flatMap((variable) => variable.references)
+                    .filter((ref) => isFixtureMember(ref.identifier.parent))
+                    .map((ref) =>
+                      fixer.replaceText(ref.identifier, testFnDisabled),
+                    )
+
               const remainingSpecifiers = node.specifiers.filter(
                 (spec) => spec !== specifier,
               )
@@ -141,13 +162,19 @@ export default createEslintRule<
                 const lastSpecifierRange = node.specifiers.at(-1)?.range
                 if (!lastSpecifierRange) return null
 
-                return fixer.replaceTextRange(
-                  [node.specifiers[0].range[0], lastSpecifierRange[1]],
-                  importText,
-                )
+                return [
+                  fixer.replaceTextRange(
+                    [node.specifiers[0].range[0], lastSpecifierRange[1]],
+                    importText,
+                  ),
+                  ...fixtureFixes,
+                ]
               }
 
-              return fixer.replaceText(specifier, preferredSpecifierText)
+              return [
+                fixer.replaceText(specifier, preferredSpecifierText),
+                ...fixtureFixes,
+              ]
             },
           })
         }
@@ -166,6 +193,8 @@ export default createEslintRule<
           describeNestingLevel++
           return
         }
+
+        if (isFixtureMember(node.callee)) return
 
         const funcNode =
           node.callee.type === AST_NODE_TYPES.TaggedTemplateExpression
