@@ -29,8 +29,37 @@ ruleTester.run(rule.name, rule, {
      })`,
       options: [{ fn: TestCaseName.it }],
     },
+    {
+      code: `import { it as base, describe } from 'vitest'
+const it = base.extend({ foo: 1 })
+describe('suite', () => { it('foo', () => {}) })`,
+    },
+    {
+      code: `import { it } from 'vitest'
+const test = it.extend({ foo: 1 })`,
+    },
+    {
+      code: `import { describe, test } from 'vitest'
+describe('suite', () => { const it = test.extend({ foo: 1 }) })`,
+    },
+    {
+      code: "describe('suite', () => { test.scoped({ foo: 1 }) })",
+    },
   ],
   invalid: [
+    {
+      code: "it.extend({ foo: 1 })('shows error', () => {});",
+      output: "test.extend({ foo: 1 })('shows error', () => {});",
+      errors: [{ messageId: 'consistentMethod' }],
+    },
+    {
+      code: `import { it } from 'vitest'
+const myTest = it.extend({ foo: 1 })`,
+      options: [{ fn: TestCaseName.test }],
+      output: `import { test } from 'vitest'
+const myTest = test.extend({ foo: 1 })`,
+      errors: [{ messageId: 'consistentMethod' }],
+    },
     {
       code: 'test("shows error", () => {});',
       options: [{ fn: TestCaseName.it }],
