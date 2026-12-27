@@ -1,5 +1,10 @@
 import { AST_NODE_TYPES, TSESTree } from '@typescript-eslint/utils'
-import { createEslintRule, getTestCallbackArg, isFunction } from '../utils'
+import {
+  createEslintRule,
+  getTestCallbackArg,
+  isFunction,
+  isSupportedAccessor,
+} from '../utils'
 import {
   getTestCallExpressionsFromDeclaredVariables,
   isTypeOfVitestFnCall,
@@ -8,6 +13,10 @@ import {
 const RULE_NAME = 'no-test-return-statement'
 export type MessageIds = 'noTestReturnStatement'
 type Options = []
+
+const isExtendCall = (node: TSESTree.CallExpression) =>
+  node.callee.type === AST_NODE_TYPES.MemberExpression &&
+  isSupportedAccessor(node.callee.property, 'extend')
 
 const getBody = (node: TSESTree.CallExpression) => {
   const callback = getTestCallbackArg(node)
@@ -38,6 +47,7 @@ export default createEslintRule<Options, MessageIds>({
     return {
       CallExpression(node) {
         if (!isTypeOfVitestFnCall(node, context, ['test'])) return
+        if (isExtendCall(node)) return
 
         const body = getBody(node)
         const returnStmt = body.find(
@@ -58,7 +68,7 @@ export default createEslintRule<Options, MessageIds>({
           context,
         )
 
-        if (testCallExpressions.length === 0) return
+        if (testCallExpressions.every(isExtendCall)) return
 
         const returnStmt = node.body.body.find(
           (stmt) => stmt.type === AST_NODE_TYPES.ReturnStatement,
