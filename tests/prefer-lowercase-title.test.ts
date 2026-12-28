@@ -13,6 +13,44 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: String.raw`it('Can\'t Fail', () => {})`,
+      output: String.raw`it('can\'t Fail', () => {})`,
+      errors: [
+        { messageId: 'lowerCaseTitle', data: { method: TestCaseName.it } },
+      ],
+    },
+    {
+      code: String.raw`it('Can\'t Fail', () => {})`,
+      output: String.raw`it('can\'t fail', () => {})`,
+      options: [{ lowercaseFirstCharacterOnly: false }],
+      errors: [
+        { messageId: 'fullyLowerCaseTitle', data: { method: TestCaseName.it } },
+      ],
+    },
+    {
+      code: String.raw`it('First\nSecond in C:\\Temp', () => {})`,
+      output: String.raw`it('first\nsecond in c:\\temp', () => {})`,
+      options: [{ lowercaseFirstCharacterOnly: false }],
+      errors: [
+        { messageId: 'fullyLowerCaseTitle', data: { method: TestCaseName.it } },
+      ],
+    },
+    {
+      code: String.raw`it('\u0041dds One', () => {})`,
+      output: null,
+      errors: [
+        { messageId: 'lowerCaseTitle', data: { method: TestCaseName.it } },
+      ],
+    },
+    {
+      code: String.raw`it('\u0041dds One', () => {})`,
+      output: String.raw`it('\u0041dds one', () => {})`,
+      options: [{ lowercaseFirstCharacterOnly: false }],
+      errors: [
+        { messageId: 'fullyLowerCaseTitle', data: { method: TestCaseName.it } },
+      ],
+    },
+    {
       code: 'it("Foo MM mm", function () {})',
       output: 'it("foo MM mm", function () {})',
       errors: [
