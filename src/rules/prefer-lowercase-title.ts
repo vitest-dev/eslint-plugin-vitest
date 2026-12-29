@@ -49,6 +49,15 @@ const populateIgnores = (ignore: readonly string[]): string[] => {
   return ignores
 }
 
+/**
+ * Lowercases the source text of a string, except for its escape sequences:
+ * `\T` and `\t` have a different meaning.
+ */
+const lowercaseSource = (source: string): string =>
+  source.replace(/\\[^]|[^\\]+/g, (part) =>
+    part.startsWith('\\') ? part : part.toLowerCase(),
+  )
+
 export default createEslintRule<
   [
     Partial<{
@@ -174,19 +183,20 @@ export default createEslintRule<
             method: vitestFnCall.name,
           },
           fix: (fixer) => {
-            const description = getStringValue(firstArgument)
-
             const rangeIgnoreQuotes: TSESLint.AST.Range = [
               firstArgument.range[0] + 1,
               firstArgument.range[1] - 1,
             ]
 
-            const newDescription = lowercaseFirstCharacterOnly
-              ? description.substring(0, 1).toLowerCase() +
-                description.substring(1)
-              : description.toLowerCase()
+            const title = context.sourceCode.text.slice(...rangeIgnoreQuotes)
+            const newTitle = lowercaseFirstCharacterOnly
+              ? title.replace(/^[^\\]/, (character) => character.toLowerCase())
+              : lowercaseSource(title)
 
-            return [fixer.replaceTextRange(rangeIgnoreQuotes, newDescription)]
+            // the uppercase letters could be written as escape sequences
+            if (newTitle === title) return null
+
+            return fixer.replaceTextRange(rangeIgnoreQuotes, newTitle)
           },
         })
       },
