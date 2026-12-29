@@ -21,7 +21,12 @@ npm install @vitest/eslint-plugin --save-dev
 
 ### Usage
 
-Make sure you're running ESLint `v9.0.0` or higher for the latest version of this plugin to work. The following example is how your `eslint.config.js` should be setup for this plugin to work for you.
+This plugin requires ESLint `v8.57.0` or later.
+
+#### Flat config (`eslint.config.js`)
+
+The examples that import `defineConfig` from `eslint/config` require [ESLint v9.22.0](https://eslint.org/blog/2025/03/eslint-v9.22.0-released/) or later.
+On ESLint `v8.57.0` through `v9.21.x`, omit the `defineConfig` import and export the configuration object below in an array (`export default [{ ... }]`).
 
 ```js
 import { defineConfig } from 'eslint/config'
@@ -39,9 +44,9 @@ export default defineConfig({
 })
 ```
 
-If you're not using the latest version of ESLint (version `v8.57.0` or lower) you can setup this plugin using the following configuration
+#### Legacy config (`.eslintrc`)
 
-Add `vitest` to the plugins section of your `.eslintrc` configuration file. You can omit the `eslint-plugin-` prefix:
+If you're using the legacy configuration format, add `@vitest` to the `plugins` section of your `.eslintrc` file.
 
 ```json
 {
