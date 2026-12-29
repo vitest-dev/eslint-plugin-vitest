@@ -138,5 +138,15 @@ ruleTester.run(rule.name, rule, {
         },
       ],
     },
+    {
+      code: "expect(typeof value, 'message').toBe('string')",
+      output: "expect(value, 'message').toBeTypeOf('string')",
+      errors: [
+        {
+          messageId: 'preferExpectTypeOf',
+          data: { value: 'value', type: "'string'" },
+        },
+      ],
+    },
   ],
 })
