@@ -51,7 +51,7 @@ test('it', () => {
 This rule has a `fixable` option that tells the plugin to automatically fix the tests for you. The option is enabled by default. You can disable it in your `eslint.config.js` file using the following configuration.
 
 ```ts
-import vitest from 'eslint-plugin-vitest'
+import vitest from '@vitest/eslint-plugin'
 
 export default [
   {
@@ -60,7 +60,7 @@ export default [
       vitest,
     },
     rules: {
-      ...vitest.configs.recommended.all,
+      ...vitest.configs.recommended.rules,
       'vitest/no-focused-tests': ['error', { fixable: false }],
     },
   },
