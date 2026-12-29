@@ -12,6 +12,28 @@ test('something', () => {
     `describe('scoped', () => {
       test.scoped({ example: 'value' });
     });`,
+    `test.override({ example: 'value' });`,
+    `describe('override', () => {
+      it.override('example', 'value');
+    });`,
+    `describe('chained override', () => {
+      test
+        .override('environment', 'production')
+        .override('port', 8080)
+        .override('debug', false);
+    });`,
+    {
+      code: `
+import { test as baseTest, describe } from 'vitest';
+
+const test = baseTest.extend('port', 3000);
+
+describe('extended test', () => {
+  test.override('port', 8080);
+});
+`,
+      languageOptions: { parserOptions: { sourceType: 'module' } },
+    },
     {
       code: `
 import { test } from 'vitest';

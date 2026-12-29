@@ -29,6 +29,7 @@ ruleTester.run(`${rule.name}: require-top-level-describe`, rule, {
      });
       `,
     'foo()',
+    'test.override("port", 8080)',
     'describe.each([1, true])("trues", value => { it("an it", () => expect(value).toBe(true) ); });',
     `
      describe('%s', () => {

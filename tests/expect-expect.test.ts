@@ -8,6 +8,8 @@ ruleTester.run(rule.name, rule, {
     'it.skip("skipped test", () => {})',
     'test.scoped({ dependency: "new" })',
     'it.scoped({ dependency: "new" })',
+    'test.override({ dependency: "new" })',
+    'it.override("dependency", "new").override("other", "new")',
     'it.todo("will test something eventually")',
     'test.todo("will test something eventually")',
     "['x']();",

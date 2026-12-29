@@ -10,6 +10,7 @@ ruleTester.run(rule.name, rule, {
     'describe("oo", function () {})',
     'test("foo", function () {})',
     'test(`123`, function () {})',
+    'test.override("Port", 8080)',
   ],
   invalid: [
     {
