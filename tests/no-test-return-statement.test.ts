@@ -16,6 +16,13 @@ ruleTester.run(rule.name, rule, {
     'test("noop", { retry: 2 }, () => {});',
     'test("one", { retry: 2 }, () => expect(1).toBe(1));',
     'test("one", { retry: 2 }, myTest);',
+    `import { it as baseIt } from 'vitest';
+    const it = baseIt.extend("answer", { scope: "file" }, () => {
+      return 42;
+    });`,
+    'test["extend"]("answer", () => { return 42; });',
+    `test.extend("answer", {}, buildAnswer);
+    function buildAnswer() { return 42; }`,
   ],
   invalid: [
     {
@@ -88,6 +95,22 @@ ruleTester.run(rule.name, rule, {
           line: 3,
         },
       ],
+    },
+    {
+      code: `import { test } from 'vitest';
+      const it = test.extend("answer", {}, () => 42);
+      it("reads the fixture", ({ answer }) => { return answer; });`,
+      errors: [{ messageId: 'noTestReturnStatement', line: 3 }],
+    },
+    {
+      code: 'test.extend("answer", () => 42)("one", () => { return 42; });',
+      errors: [{ messageId: 'noTestReturnStatement' }],
+    },
+    {
+      code: `test.extend("answer", {}, buildAnswer);
+      test("one", buildAnswer);
+      function buildAnswer() { return 42; }`,
+      errors: [{ messageId: 'noTestReturnStatement', line: 3 }],
     },
   ],
 })
