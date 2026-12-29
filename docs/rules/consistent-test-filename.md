@@ -44,6 +44,6 @@ Decides whether a file is a testing file.
 
 ##### `pattern`
 
-required testing pattern
+The regular expression that test filenames must match.
 
-`pattern` doesn't have a default value, you must provide one.
+`pattern` defaults to `.*\.test\.[tj]sx?$`, which matches filenames ending in `.test.ts`, `.test.tsx`, `.test.js`, or `.test.jsx`.
