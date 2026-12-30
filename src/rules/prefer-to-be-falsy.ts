@@ -1,5 +1,9 @@
 import { AST_NODE_TYPES, TSESTree } from '@typescript-eslint/utils'
-import { createEslintRule, getAccessorValue } from '../utils'
+import {
+  createEslintRule,
+  getAccessorValue,
+  removeExtraArgumentsFixer,
+} from '../utils'
 import {
   getFirstMatcherArg,
   parseVitestFnCall,
@@ -55,7 +59,7 @@ export default createEslintRule<Options, MESSAGE_IDS>({
             messageId: 'preferToBeFalsy',
             fix: (fixer) => [
               fixer.replaceText(vitestFnCall.matcher, 'toBeFalsy'),
-              fixer.remove(vitestFnCall.args[0]),
+              removeExtraArgumentsFixer(fixer, context, node, 0),
             ],
           })
         }

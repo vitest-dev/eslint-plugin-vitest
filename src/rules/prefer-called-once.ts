@@ -1,4 +1,8 @@
-import { createEslintRule, getAccessorValue } from '../utils'
+import {
+  createEslintRule,
+  getAccessorValue,
+  removeExtraArgumentsFixer,
+} from '../utils'
 import {
   getFirstMatcherArg,
   parseVitestFnCall,
@@ -54,7 +58,7 @@ export default createEslintRule<Options, MESSAGE_IDS>({
             node: matcher,
             fix: (fixer) => [
               fixer.replaceText(matcher, replacedMatcherName),
-              fixer.remove(vitestFnCall.args[0]),
+              removeExtraArgumentsFixer(fixer, context, node, 0),
             ],
           })
         }

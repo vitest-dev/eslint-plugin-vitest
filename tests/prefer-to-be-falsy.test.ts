@@ -57,5 +57,10 @@ ruleTester.run(rule.name, rule, {
       output: 'expectTypeOf("a string").not.toBeFalsy();',
       errors: [{ messageId, column: 30, line: 1 }],
     },
+    {
+      code: 'expect(await isValid(someValue)).toBe(\n  false,\n);',
+      output: 'expect(await isValid(someValue)).toBeFalsy(\n  );',
+      errors: [{ messageId, column: 34, line: 1 }],
+    },
   ],
 })
