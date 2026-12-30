@@ -23,6 +23,17 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: 'const fn = vitest.fn().mockReturnValue(1);',
+      output: 'const fn = vi.fn().mockReturnValue(1);',
+      errors: [{ messageId: 'consistentUtil', column: 12, endColumn: 18 }],
+    },
+    {
+      code: 'vi.spyOn(console, "log").mockClear().mockReturnValue(1);',
+      options: [{ fn: UtilName.vitest }],
+      output: 'vitest.spyOn(console, "log").mockClear().mockReturnValue(1);',
+      errors: [{ messageId: 'consistentUtil', column: 1, endColumn: 3 }],
+    },
+    {
       code: 'import { vitest } from "vitest";',
       output: 'import { vi } from "vitest";',
       errors: [
