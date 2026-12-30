@@ -6,7 +6,7 @@ import {
 } from '../utils/parse-vitest-fn-call'
 import { EqualityMatcher } from '../utils/types'
 
-export type MESSAGE_IDS = 'preferToBeFalsy'
+export type MESSAGE_IDS = 'preferToBeFalsy' | 'suggestToBeFalsy'
 const RULE_NAME = 'prefer-to-be-falsy'
 type Options = []
 
@@ -25,10 +25,11 @@ export default createEslintRule<Options, MESSAGE_IDS>({
       description: 'enforce using toBeFalsy()',
       recommended: false,
     },
-    fixable: 'code',
     schema: [],
+    hasSuggestions: true,
     messages: {
       preferToBeFalsy: 'Prefer using toBeFalsy()',
+      suggestToBeFalsy: 'Replace with `toBeFalsy()`',
     },
   },
   create(context) {
@@ -53,9 +54,14 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           context.report({
             node: vitestFnCall.matcher,
             messageId: 'preferToBeFalsy',
-            fix: (fixer) => [
-              fixer.replaceText(vitestFnCall.matcher, 'toBeFalsy'),
-              fixer.remove(vitestFnCall.args[0]),
+            suggest: [
+              {
+                messageId: 'suggestToBeFalsy',
+                fix: (fixer) => [
+                  fixer.replaceText(vitestFnCall.matcher, 'toBeFalsy'),
+                  fixer.remove(vitestFnCall.args[0]),
+                ],
+              },
             ],
           })
         }

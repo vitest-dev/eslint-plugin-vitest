@@ -29,33 +29,99 @@ ruleTester.run(rule.name, rule, {
   invalid: [
     {
       code: 'expect(true).toBe(false);',
-      output: 'expect(true).toBeFalsy();',
-      errors: [{ messageId, column: 14, line: 1 }],
+      errors: [
+        {
+          messageId,
+          column: 14,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeFalsy',
+              output: 'expect(true).toBeFalsy();',
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expect(wasSuccessful).toEqual(false);',
-      output: 'expect(wasSuccessful).toBeFalsy();',
-      errors: [{ messageId, column: 23, line: 1 }],
+      errors: [
+        {
+          messageId,
+          column: 23,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeFalsy',
+              output: 'expect(wasSuccessful).toBeFalsy();',
+            },
+          ],
+        },
+      ],
     },
     {
       code: "expect(fs.existsSync('/path/to/file')).toStrictEqual(false);",
-      output: "expect(fs.existsSync('/path/to/file')).toBeFalsy();",
-      errors: [{ messageId, column: 40, line: 1 }],
+      errors: [
+        {
+          messageId,
+          column: 40,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeFalsy',
+              output: "expect(fs.existsSync('/path/to/file')).toBeFalsy();",
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expect("a string").not.toBe(false);',
-      output: 'expect("a string").not.toBeFalsy();',
-      errors: [{ messageId, column: 24, line: 1 }],
+      errors: [
+        {
+          messageId,
+          column: 24,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeFalsy',
+              output: 'expect("a string").not.toBeFalsy();',
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expect("a string").not.toEqual(false);',
-      output: 'expect("a string").not.toBeFalsy();',
-      errors: [{ messageId, column: 24, line: 1 }],
+      errors: [
+        {
+          messageId,
+          column: 24,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeFalsy',
+              output: 'expect("a string").not.toBeFalsy();',
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expectTypeOf("a string").not.toEqual(false);',
-      output: 'expectTypeOf("a string").not.toBeFalsy();',
-      errors: [{ messageId, column: 30, line: 1 }],
+      errors: [
+        {
+          messageId,
+          column: 30,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeFalsy',
+              output: 'expectTypeOf("a string").not.toBeFalsy();',
+            },
+          ],
+        },
+      ],
     },
   ],
 })
