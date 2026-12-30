@@ -8,6 +8,7 @@ import {
   isTypeOfVitestFnCall,
   parseVitestFnCall,
 } from '../utils/parse-vitest-fn-call'
+import { getScope } from '../utils/scope'
 import { TestCaseName } from '../utils/types'
 
 const RULE_NAME = 'consistent-test-it'
@@ -101,6 +102,66 @@ export default createEslintRule<
     const { sourceCode } = context
 
     let describeNestingLevel = 0
+
+    const addedImports = new Set<string>()
+
+    // When the preferred keyword differs inside and outside `describe`, the
+    // import is not rewritten, so renaming a call can introduce a name that
+    // is not imported yet. Add it to the existing vitest import in that case.
+    const buildCallFix = (
+      node: TSESTree.CallExpression,
+      callee: TSESTree.Expression,
+      nodeName: string,
+      preferredTestKeyword: TestCaseName.test | TestCaseName.it,
+    ) => {
+      const renameFix = buildFixer(callee, nodeName, preferredTestKeyword)
+      const oppositeTestKeyword = getOppositeTestKeyword(preferredTestKeyword)
+
+      // When one keyword is disabled everywhere, the import visitor above
+      // already rewrites the import, so the call fix must not touch it.
+      if (testFnDisabled != null) return renameFix
+      if (nodeName !== oppositeTestKeyword) return renameFix
+      if (addedImports.has(preferredTestKeyword)) return renameFix
+
+      const vitestImport = sourceCode.ast.body.find(
+        (statement): statement is TSESTree.ImportDeclaration =>
+          statement.type === AST_NODE_TYPES.ImportDeclaration &&
+          statement.importKind !== 'type' &&
+          statement.source.value === 'vitest' &&
+          statement.specifiers.some(
+            (specifier) =>
+              specifier.type === AST_NODE_TYPES.ImportSpecifier &&
+              specifier.importKind !== 'type' &&
+              specifier.imported.type === AST_NODE_TYPES.Identifier &&
+              specifier.imported.name === oppositeTestKeyword &&
+              specifier.local.name === oppositeTestKeyword,
+          ),
+      )
+      if (!vitestImport) return renameFix
+      const preferredIsBound = (() => {
+        let scope: ReturnType<typeof getScope> | null = getScope(context, node)
+        while (scope) {
+          if (
+            scope.variables.some(
+              (variable) => variable.name === preferredTestKeyword,
+            )
+          )
+            return true
+          scope = scope.upper
+        }
+        return false
+      })()
+      if (preferredIsBound) return renameFix
+
+      const lastSpecifier = vitestImport.specifiers.at(-1)
+      if (!lastSpecifier) return renameFix
+
+      addedImports.add(preferredTestKeyword)
+      return (fixer: TSESLint.RuleFixer) => [
+        ...renameFix(fixer),
+        fixer.insertTextAfter(lastSpecifier, `, ${preferredTestKeyword}`),
+      ]
+    }
 
     return {
       ImportDeclaration(node: TSESTree.ImportDeclaration) {
@@ -224,7 +285,7 @@ export default createEslintRule<
             messageId: 'consistentMethod',
             fix: isAliasedCall
               ? null
-              : buildFixer(funcNode, vitestFnCall.name, testFnKeyWork),
+              : buildCallFix(node, funcNode, vitestFnCall.name, testFnKeyWork),
           })
         } else if (
           vitestFnCall.type === 'test' &&
@@ -241,7 +302,8 @@ export default createEslintRule<
             data: { testKeywordWithinDescribe, oppositeTestKeyword },
             fix: isAliasedCall
               ? null
-              : buildFixer(
+              : buildCallFix(
+                  node,
                   funcNode,
                   vitestFnCall.name,
                   testKeywordWithinDescribe,
