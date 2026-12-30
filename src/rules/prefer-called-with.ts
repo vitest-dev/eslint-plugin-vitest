@@ -6,7 +6,7 @@ import {
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
 
 const RULE_NAME = 'prefer-called-with'
-type MESSAGE_IDS = 'preferCalledWith'
+type MESSAGE_IDS = 'preferCalledWith' | 'suggestCalledWith'
 type Options = []
 
 const PREFERRED_MATCHERS = {
@@ -25,10 +25,11 @@ export default createEslintRule<Options, MESSAGE_IDS>({
     },
     messages: {
       preferCalledWith: 'Prefer {{ matcherName }}(/* expected args */)',
+      suggestCalledWith: 'Replace with `{{ matcherName }}()`',
     },
     type: 'suggestion',
-    fixable: 'code',
     schema: [],
+    hasSuggestions: true,
   },
   create(context) {
     return {
@@ -56,8 +57,14 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           data: { matcherName: preferredMatcher },
           messageId: 'preferCalledWith',
           node: matcher,
-          fix: (fixer) => [
-            replaceAccessorFixer(fixer, matcher, preferredMatcher),
+          suggest: [
+            {
+              messageId: 'suggestCalledWith',
+              data: { matcherName: preferredMatcher },
+              fix: (fixer) => [
+                replaceAccessorFixer(fixer, matcher, preferredMatcher),
+              ],
+            },
           ],
         })
       },

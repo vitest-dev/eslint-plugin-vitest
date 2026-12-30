@@ -27,9 +27,15 @@ ruleTester.run(rule.name, rule, {
           data: { matcherName: 'toBeCalledWith' },
           column: 12,
           line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestCalledWith',
+              data: { matcherName: 'toBeCalledWith' },
+              output: 'expect(fn).toBeCalledWith();',
+            },
+          ],
         },
       ],
-      output: 'expect(fn).toBeCalledWith();',
     },
     {
       code: 'expect(fn).resolves.toBeCalled();',
@@ -39,9 +45,15 @@ ruleTester.run(rule.name, rule, {
           data: { matcherName: 'toBeCalledWith' },
           column: 21,
           line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestCalledWith',
+              data: { matcherName: 'toBeCalledWith' },
+              output: 'expect(fn).resolves.toBeCalledWith();',
+            },
+          ],
         },
       ],
-      output: 'expect(fn).resolves.toBeCalledWith();',
     },
     {
       code: 'expect(fn).toHaveBeenCalled();',
@@ -51,9 +63,15 @@ ruleTester.run(rule.name, rule, {
           data: { matcherName: 'toHaveBeenCalledWith' },
           column: 12,
           line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestCalledWith',
+              data: { matcherName: 'toHaveBeenCalledWith' },
+              output: 'expect(fn).toHaveBeenCalledWith();',
+            },
+          ],
         },
       ],
-      output: 'expect(fn).toHaveBeenCalledWith();',
     },
     {
       code: 'it("some test", () => {expect(mockApi).toHaveBeenCalledOnce();});',
@@ -63,10 +81,16 @@ ruleTester.run(rule.name, rule, {
           data: { matcherName: 'toHaveBeenCalledExactlyOnceWith' },
           column: 40,
           line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestCalledWith',
+              data: { matcherName: 'toHaveBeenCalledExactlyOnceWith' },
+              output:
+                'it("some test", () => {expect(mockApi).toHaveBeenCalledExactlyOnceWith();});',
+            },
+          ],
         },
       ],
-      output:
-        'it("some test", () => {expect(mockApi).toHaveBeenCalledExactlyOnceWith();});',
     },
   ],
 })
