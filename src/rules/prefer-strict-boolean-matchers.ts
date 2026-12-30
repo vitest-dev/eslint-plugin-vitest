@@ -1,7 +1,8 @@
 import { createEslintRule, getAccessorValue } from '../utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
 
-type MESSAGE_IDS = 'preferToBeTrue' | 'preferToBeFalse'
+type MESSAGE_IDS =
+  'preferToBeTrue' | 'preferToBeFalse' | 'suggestToBeTrue' | 'suggestToBeFalse'
 const RULE_NAME = 'prefer-strict-boolean-matchers'
 type Options = []
 
@@ -17,9 +18,11 @@ export default createEslintRule<Options, MESSAGE_IDS>({
     messages: {
       preferToBeTrue: 'Prefer using `toBe(true)` to test value is `true`',
       preferToBeFalse: 'Prefer using `toBe(false)` to test value is `false`',
+      suggestToBeTrue: 'Replace with `toBe(true)`',
+      suggestToBeFalse: 'Replace with `toBe(false)`',
     },
-    fixable: 'code',
     schema: [],
+    hasSuggestions: true,
   },
   create(context) {
     return {
@@ -36,15 +39,20 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           context.report({
             node: vitestFnCall.matcher,
             messageId: 'preferToBeFalse',
-            fix: (fixer) => [
-              fixer.replaceText(vitestFnCall.matcher, 'toBe'),
-              fixer.insertTextAfterRange(
-                [
-                  vitestFnCall.matcher.range[0],
-                  vitestFnCall.matcher.range[1] + 1,
+            suggest: [
+              {
+                messageId: 'suggestToBeFalse',
+                fix: (fixer) => [
+                  fixer.replaceText(vitestFnCall.matcher, 'toBe'),
+                  fixer.insertTextAfterRange(
+                    [
+                      vitestFnCall.matcher.range[0],
+                      vitestFnCall.matcher.range[1] + 1,
+                    ],
+                    'false',
+                  ),
                 ],
-                'false',
-              ),
+              },
             ],
           })
         }
@@ -52,15 +60,20 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           context.report({
             node: vitestFnCall.matcher,
             messageId: 'preferToBeTrue',
-            fix: (fixer) => [
-              fixer.replaceText(vitestFnCall.matcher, 'toBe'),
-              fixer.insertTextAfterRange(
-                [
-                  vitestFnCall.matcher.range[0],
-                  vitestFnCall.matcher.range[1] + 1,
+            suggest: [
+              {
+                messageId: 'suggestToBeTrue',
+                fix: (fixer) => [
+                  fixer.replaceText(vitestFnCall.matcher, 'toBe'),
+                  fixer.insertTextAfterRange(
+                    [
+                      vitestFnCall.matcher.range[0],
+                      vitestFnCall.matcher.range[1] + 1,
+                    ],
+                    'true',
+                  ),
                 ],
-                'true',
-              ),
+              },
             ],
           })
         }

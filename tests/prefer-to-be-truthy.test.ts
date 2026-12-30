@@ -29,38 +29,115 @@ ruleTester.run(rule.name, rule, {
   invalid: [
     {
       code: 'expect(false).toBe(true);',
-      output: 'expect(false).toBeTruthy();',
-      errors: [{ messageId, column: 15, line: 1 }],
+      errors: [
+        {
+          messageId,
+          column: 15,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeTruthy',
+              output: 'expect(false).toBeTruthy();',
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expectTypeOf(false).toBe(true);',
-      output: 'expectTypeOf(false).toBeTruthy();',
-      errors: [{ messageId, column: 21, line: 1 }],
+      errors: [
+        {
+          messageId,
+          column: 21,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeTruthy',
+              output: 'expectTypeOf(false).toBeTruthy();',
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expect(wasSuccessful).toEqual(true);',
-      output: 'expect(wasSuccessful).toBeTruthy();',
-      errors: [{ messageId, column: 23, line: 1 }],
+      errors: [
+        {
+          messageId,
+          column: 23,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeTruthy',
+              output: 'expect(wasSuccessful).toBeTruthy();',
+            },
+          ],
+        },
+      ],
     },
     {
       code: "expect(fs.existsSync('/path/to/file')).toStrictEqual(true);",
-      output: "expect(fs.existsSync('/path/to/file')).toBeTruthy();",
-      errors: [{ messageId, column: 40, line: 1 }],
+      errors: [
+        {
+          messageId,
+          column: 40,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeTruthy',
+              output: "expect(fs.existsSync('/path/to/file')).toBeTruthy();",
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expect("a string").not.toBe(true);',
-      output: 'expect("a string").not.toBeTruthy();',
-      errors: [{ messageId, column: 24, line: 1 }],
+      errors: [
+        {
+          messageId,
+          column: 24,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeTruthy',
+              output: 'expect("a string").not.toBeTruthy();',
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expect("a string").not.toEqual(true);',
-      output: 'expect("a string").not.toBeTruthy();',
-      errors: [{ messageId, column: 24, line: 1 }],
+      errors: [
+        {
+          messageId,
+          column: 24,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeTruthy',
+              output: 'expect("a string").not.toBeTruthy();',
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expectTypeOf("a string").not.toStrictEqual(true);',
-      output: 'expectTypeOf("a string").not.toBeTruthy();',
-      errors: [{ messageId, column: 30, line: 1 }],
+      errors: [
+        {
+          messageId,
+          column: 30,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeTruthy',
+              output: 'expectTypeOf("a string").not.toBeTruthy();',
+            },
+          ],
+        },
+      ],
     },
   ],
 })

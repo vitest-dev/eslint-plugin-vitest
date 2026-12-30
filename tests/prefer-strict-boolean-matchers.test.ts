@@ -34,43 +34,131 @@ ruleTester.run(rule.name, rule, {
   invalid: [
     {
       code: 'expect(false).toBeTruthy();',
-      output: 'expect(false).toBe(true);',
-      errors: [{ messageId: messageIdTrue, column: 15, line: 1 }],
+      errors: [
+        {
+          messageId: messageIdTrue,
+          column: 15,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeTrue',
+              output: 'expect(false).toBe(true);',
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expect(false).toBeFalsy();',
-      output: 'expect(false).toBe(false);',
-      errors: [{ messageId: messageIdFalse, column: 15, line: 1 }],
+      errors: [
+        {
+          messageId: messageIdFalse,
+          column: 15,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeFalse',
+              output: 'expect(false).toBe(false);',
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expectTypeOf(false).toBeTruthy();',
-      output: 'expectTypeOf(false).toBe(true);',
-      errors: [{ messageId: messageIdTrue, column: 21, line: 1 }],
+      errors: [
+        {
+          messageId: messageIdTrue,
+          column: 21,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeTrue',
+              output: 'expectTypeOf(false).toBe(true);',
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expectTypeOf(false).toBeFalsy();',
-      output: 'expectTypeOf(false).toBe(false);',
-      errors: [{ messageId: messageIdFalse, column: 21, line: 1 }],
+      errors: [
+        {
+          messageId: messageIdFalse,
+          column: 21,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeFalse',
+              output: 'expectTypeOf(false).toBe(false);',
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expect(wasSuccessful).toBeTruthy();',
-      output: 'expect(wasSuccessful).toBe(true);',
-      errors: [{ messageId: messageIdTrue, column: 23, line: 1 }],
+      errors: [
+        {
+          messageId: messageIdTrue,
+          column: 23,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeTrue',
+              output: 'expect(wasSuccessful).toBe(true);',
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expect(wasSuccessful).toBeFalsy();',
-      output: 'expect(wasSuccessful).toBe(false);',
-      errors: [{ messageId: messageIdFalse, column: 23, line: 1 }],
+      errors: [
+        {
+          messageId: messageIdFalse,
+          column: 23,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeFalse',
+              output: 'expect(wasSuccessful).toBe(false);',
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expect("a string").not.toBeTruthy();',
-      output: 'expect("a string").not.toBe(true);',
-      errors: [{ messageId: messageIdTrue, column: 24, line: 1 }],
+      errors: [
+        {
+          messageId: messageIdTrue,
+          column: 24,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeTrue',
+              output: 'expect("a string").not.toBe(true);',
+            },
+          ],
+        },
+      ],
     },
     {
       code: 'expect("a string").not.toBeFalsy();',
-      output: 'expect("a string").not.toBe(false);',
-      errors: [{ messageId: messageIdFalse, column: 24, line: 1 }],
+      errors: [
+        {
+          messageId: messageIdFalse,
+          column: 24,
+          line: 1,
+          suggestions: [
+            {
+              messageId: 'suggestToBeFalse',
+              output: 'expect("a string").not.toBe(false);',
+            },
+          ],
+        },
+      ],
     },
   ],
 })
