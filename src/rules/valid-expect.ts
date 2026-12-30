@@ -395,10 +395,21 @@ export default createEslintRule<
           parentNode.parent.type === AST_NODE_TYPES.ArrayExpression
 
         const targetNode = getParentIfThenified(parentNode)
-        const outerExpect = targetNode.parent
+        // TypeScript wrappers pass the same promise to the outer assertion.
+        let argument: TSESTree.Expression = targetNode
+        while (
+          argument.parent.type === AST_NODE_TYPES.TSAsExpression ||
+          argument.parent.type === AST_NODE_TYPES.TSTypeAssertion ||
+          argument.parent.type === AST_NODE_TYPES.TSSatisfiesExpression ||
+          argument.parent.type === AST_NODE_TYPES.TSNonNullExpression
+        ) {
+          argument = argument.parent
+        }
+
+        const outerExpect = argument.parent
         if (
           outerExpect?.type === AST_NODE_TYPES.CallExpression &&
-          outerExpect.arguments[0] === targetNode
+          outerExpect.arguments[0] === argument
         ) {
           const outerMatcher = findTopMostMatcherCallExpression(outerExpect)
           const outerCall = parseVitestFnCall(

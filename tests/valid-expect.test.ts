@@ -40,6 +40,10 @@ ruleTester.run(rule.name, rule, {
     'test("valid-expect", () => { return expect(Promise.resolve(2)).resolves.toBeDefined(); });',
     'test("valid-expect", () => { return expect(Promise.reject(2)).rejects.toBeDefined(); });',
     'test("valid-expect", async () => { await expect(Promise.resolve(2)).not.resolves.toBeDefined(); });',
+    'await expect(expect(promise).resolves.toBe(2) as PromiseLike<unknown>).rejects.toThrow()',
+    'await expect(<Promise<void>>expect(promise).resolves.toBe(1)).resolves.toBeDefined()',
+    'await expect(expect(promise).resolves.toBe(2) satisfies Promise<void>).rejects.toThrow()',
+    'test("nested", () => { return expect((expect(promise).resolves.toBe(1) as Promise<void>)!).resolves.toBeDefined(); });',
     'test("valid-expect", async () => { await expect(expect(promise).resolves.toBe(2)).rejects.toThrow(); });',
     'test("valid-expect", async () => { await expect(expect(promise).resolves.toBe(2), "message").rejects.toThrow(); });',
     'test("valid-expect", () => { return expect(expect(promise).resolves.toBe(1)).resolves.toBeDefined(); });',
@@ -313,6 +317,18 @@ ruleTester.run(rule.name, rule, {
     },
   ],
   invalid: [
+    {
+      code: 'test("nested", async () => { expect(expect(promise).resolves.toBe(2) as Promise<void>).rejects.toThrow(); });',
+      output:
+        'test("nested", async () => { await expect(expect(promise).resolves.toBe(2) as Promise<void>).rejects.toThrow(); });',
+      errors: [{ messageId: 'asyncMustBeAwaited' }],
+    },
+    {
+      code: 'test("nested", async () => { expect(expect(promise).resolves.toBe(1) as unknown).toBeDefined(); });',
+      output:
+        'test("nested", async () => { expect(await expect(promise).resolves.toBe(1) as unknown).toBeDefined(); });',
+      errors: [{ messageId: 'asyncMustBeAwaited' }],
+    },
     {
       code: 'test("valid-expect", async () => { expect(expect(promise).resolves.toBe(2), "message").rejects.toThrow(); });',
       output:
