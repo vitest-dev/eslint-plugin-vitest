@@ -66,7 +66,7 @@ export const getPaddingLineSequences = (
 
   let prevToken = getActualLastToken(sourceCode, prevNode)
 
-  if (nextNode.loc.start.line - prevNode.loc.end.line >= 2) {
+  if (nextNode.loc.start.line - prevToken.loc.end.line >= 2) {
     do {
       const token = sourceCode.getTokenAfter(prevToken, {
         includeComments,
