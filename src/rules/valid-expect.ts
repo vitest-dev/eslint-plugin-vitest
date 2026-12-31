@@ -253,6 +253,29 @@ export default createEslintRule<
     const promiseArrayExceptionExists = (loc: TSESTree.SourceLocation) =>
       arrayExceptions.has(promiseArrayExceptionKey(loc))
 
+    /**
+     * An assertion can also be stored in a variable that is awaited or returned
+     * later, for example to advance fake timers while it is pending.
+     */
+    const isAwaitedOrReturned = (parent: TSESTree.Node): boolean => {
+      if (parent.type === AST_NODE_TYPES.ConditionalExpression)
+        return isAwaitedOrReturned(parent.parent)
+
+      if (parent.type !== AST_NODE_TYPES.VariableDeclarator)
+        return isAcceptableReturnNode(parent, !alwaysAwait)
+
+      return context.sourceCode
+        .getDeclaredVariables(parent)
+        .some(({ references }) =>
+          references.some(({ identifier }) => {
+            const promise =
+              findPromiseCallExpressionNode(identifier) || identifier
+
+            return isAcceptableReturnNode(promise.parent, !alwaysAwait)
+          }),
+        )
+    }
+
     const findTopMostMemberExpression = (
       node: TSESTree.MemberExpression,
     ): TSESTree.MemberExpression => {
@@ -432,7 +455,7 @@ export default createEslintRule<
 
         if (
           finalNode.parent &&
-          !isAcceptableReturnNode(finalNode.parent, !alwaysAwait) &&
+          !isAwaitedOrReturned(finalNode.parent) &&
           !promiseArrayExceptionExists(finalNode.loc)
         ) {
           descriptors.push({

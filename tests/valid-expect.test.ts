@@ -315,6 +315,44 @@ ruleTester.run(rule.name, rule, {
         },
       },
     },
+    // stored in a variable that is awaited or returned later
+    `test("rejects", async () => {
+      const assertion = expect(promise).rejects.toThrow();
+      await vi.advanceTimersByTimeAsync(1000);
+      await assertion;
+    });`,
+    `test("rejects", () => {
+      const assertion = expect(promise).rejects.toThrow();
+      vi.runAllTimers();
+      return assertion;
+    });`,
+    `test("rejects", async () => {
+      const assertion = expect(promise).rejects.toThrow();
+      await Promise.all([assertion, vi.runAllTimersAsync()]);
+    });`,
+    `test("rejects", async () => {
+      const assertions = Promise.all([
+        expect(first).rejects.toThrow(),
+        expect(second).resolves.toBe(1),
+      ]);
+      await vi.runAllTimersAsync();
+      await assertions;
+    });`,
+    `test("settles", async () => {
+      const assertion = fails
+        ? expect(promise).rejects.toThrow()
+        : expect(promise).resolves.toBe(1);
+      await vi.runAllTimersAsync();
+      await assertion;
+    });`,
+    {
+      code: `test("rejects", async () => {
+        const assertion = expect(promise).rejects.toThrow();
+        await vi.runAllTimersAsync();
+        await assertion;
+      });`,
+      options: [{ alwaysAwait: true }],
+    },
   ],
   invalid: [
     {
@@ -1333,6 +1371,50 @@ ruleTester.run(rule.name, rule, {
           data: { orReturned: ' or returned' },
         },
       ],
+    },
+    // stored in a variable, but never awaited
+    {
+      code: `test("rejects", async () => {
+        const assertion = expect(promise).rejects.toThrow();
+        await vi.runAllTimersAsync();
+      });`,
+      output: `test("rejects", async () => {
+        const assertion = await expect(promise).rejects.toThrow();
+        await vi.runAllTimersAsync();
+      });`,
+      errors: [
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          line: 2,
+          column: 27,
+        },
+      ],
+    },
+    {
+      code: `test("rejects", async () => {
+        const assertion = expect(promise).rejects.toThrow();
+        assertions.push(assertion);
+        await other;
+      });`,
+      output: `test("rejects", async () => {
+        const assertion = await expect(promise).rejects.toThrow();
+        assertions.push(assertion);
+        await other;
+      });`,
+      errors: [{ messageId: 'asyncMustBeAwaited', line: 2, column: 27 }],
+    },
+    {
+      code: `test("rejects", async () => {
+        const assertion = expect(promise).rejects.toThrow();
+        return assertion;
+      });`,
+      output: `test("rejects", async () => {
+        const assertion = await expect(promise).rejects.toThrow();
+        return assertion;
+      });`,
+      options: [{ alwaysAwait: true }],
+      errors: [{ messageId: 'asyncMustBeAwaited', line: 2, column: 27 }],
     },
   ],
 })
