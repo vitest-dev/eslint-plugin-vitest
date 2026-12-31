@@ -128,9 +128,49 @@ xit('bar foo', () => {});
   ],
 } satisfies TSESLint.InvalidTestCase<'missingPadding', never>
 
+// The semicolon at the start of a line belongs to the statement before it
+const semicolonlessTestCase = {
+  code: `
+const abc = []
+test('thing one', () => {})
+;[1].forEach((x) => abc.push(x))
+test('thing two', () => {})
+`,
+  output: `
+const abc = []
+
+test('thing one', () => {})
+
+;[1].forEach((x) => abc.push(x))
+
+test('thing two', () => {})
+`,
+  errors: [
+    {
+      messageId: 'missingPadding',
+      line: 3,
+      column: 1,
+    },
+    {
+      messageId: 'missingPadding',
+      line: 4,
+      column: 2,
+    },
+    {
+      messageId: 'missingPadding',
+      line: 5,
+      column: 1,
+    },
+  ],
+} satisfies TSESLint.InvalidTestCase<'missingPadding', never>
+
 ruleTester.run(rule.name, rule, {
-  valid: [testCase.output],
-  invalid: ['src/component.test.jsx', 'src/component.test.js'].map(
-    (filename) => ({ ...testCase, filename }),
-  ),
+  valid: [testCase.output, semicolonlessTestCase.output],
+  invalid: [
+    ...['src/component.test.jsx', 'src/component.test.js'].map((filename) => ({
+      ...testCase,
+      filename,
+    })),
+    semicolonlessTestCase,
+  ],
 })
