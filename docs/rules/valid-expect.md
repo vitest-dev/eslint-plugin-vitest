@@ -16,6 +16,14 @@ A malformed `expect` usually passes silently instead of failing: `expect(value)`
 
 This rule triggers a warning if `expect` is called with no argument or with more than one argument. You change that behavior by setting the `minArgs` and `maxArgs` options.
 
+An async assertion can be stored in a variable, as long as the variable is awaited or returned later:
+
+```js
+const assertion = expect(promise).rejects.toThrow()
+await vi.advanceTimersByTimeAsync(1000)
+await assertion
+```
+
 ### Options
 
 <!-- begin auto-generated rule options list -->
