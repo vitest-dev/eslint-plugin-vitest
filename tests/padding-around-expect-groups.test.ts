@@ -221,9 +221,69 @@ test('expectTypeOf test', () => {
   ],
 } satisfies InvalidTestCase<'missingPadding', never>
 
+// The semicolon at the start of a line belongs to the statement before it
+const semicolonlessTestCase = {
+  code: `
+test('thing one', () => {
+  const abc = [1]
+  expect(abc).toEqual([1])
+  ;[2].forEach((x) => abc.push(x))
+  expect(abc).toEqual([1, 2])
+  ;(abc as any).foo = 1 // Line comment
+  expect(abc.foo).toBe(1)
+})
+`,
+  output: `
+test('thing one', () => {
+  const abc = [1]
+
+  expect(abc).toEqual([1])
+
+  ;[2].forEach((x) => abc.push(x))
+
+  expect(abc).toEqual([1, 2])
+
+  ;(abc as any).foo = 1 // Line comment
+
+  expect(abc.foo).toBe(1)
+})
+`,
+  errors: [
+    {
+      messageId: 'missingPadding',
+      line: 4,
+      column: 3,
+    },
+    {
+      messageId: 'missingPadding',
+      line: 5,
+      column: 4,
+    },
+    {
+      messageId: 'missingPadding',
+      line: 6,
+      column: 3,
+    },
+    {
+      messageId: 'missingPadding',
+      line: 7,
+      column: 4,
+    },
+    {
+      messageId: 'missingPadding',
+      line: 8,
+      column: 3,
+    },
+  ],
+} satisfies InvalidTestCase<'missingPadding', never>
+
 ruleTester.run(rule.name, rule, {
-  valid: [testCase.output],
-  invalid: ['src/component.test.jsx', 'src/component.test.js'].map(
-    (filename) => ({ ...testCase, filename }),
-  ),
+  valid: [testCase.output, semicolonlessTestCase.output],
+  invalid: [
+    ...['src/component.test.jsx', 'src/component.test.js'].map((filename) => ({
+      ...testCase,
+      filename,
+    })),
+    semicolonlessTestCase,
+  ],
 })
