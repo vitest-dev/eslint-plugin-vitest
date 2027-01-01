@@ -20,6 +20,36 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: 'expectTypeOf({}).toBeInstanceOf( Object, );',
+      output: 'expectTypeOf({}).toBeObject();',
+      errors: [{ messageId: 'preferToBeObject' }],
+    },
+    {
+      code: "expectTypeOf({})['toBeInstanceOf'](Object);",
+      output: "expectTypeOf({})['toBeObject']();",
+      errors: [{ messageId: 'preferToBeObject' }],
+    },
+    {
+      code: 'expectTypeOf(({}) instanceof Object).toBe((true));',
+      output: 'expectTypeOf({}).toBeObject();',
+      errors: [{ messageId: 'preferToBeObject' }],
+    },
+    {
+      code: 'expectTypeOf({} instanceof Object).toBe(false,);',
+      output: 'expectTypeOf({}).not.toBeObject();',
+      errors: [{ messageId: 'preferToBeObject' }],
+    },
+    {
+      code: "expectTypeOf({} instanceof Object)['toBeFalsy']();",
+      output: "expectTypeOf({}).not['toBeObject']();",
+      errors: [{ messageId: 'preferToBeObject' }],
+    },
+    {
+      code: "expectTypeOf({} instanceof Object)['not'].toBeFalsy();",
+      output: 'expectTypeOf({}).toBeObject();',
+      errors: [{ messageId: 'preferToBeObject' }],
+    },
+    {
       code: 'expectTypeOf(({} instanceof Object)).toBeTruthy();',
       output: 'expectTypeOf(({})).toBeObject();',
       errors: [{ messageId: 'preferToBeObject', column: 38, line: 1 }],

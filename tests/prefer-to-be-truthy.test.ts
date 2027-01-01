@@ -28,6 +28,21 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: 'expect(a).toBe(true,);',
+      output: 'expect(a).toBeTruthy();',
+      errors: [{ messageId: 'preferToBeTruthy' }],
+    },
+    {
+      code: 'expect(a).toBe((true));',
+      output: 'expect(a).toBeTruthy();',
+      errors: [{ messageId: 'preferToBeTruthy' }],
+    },
+    {
+      code: "expect(a)['toBe'](true);",
+      output: "expect(a)['toBeTruthy']();",
+      errors: [{ messageId: 'preferToBeTruthy' }],
+    },
+    {
       code: 'expect(false).toBe(true);',
       output: 'expect(false).toBeTruthy();',
       errors: [{ messageId, column: 15, line: 1 }],

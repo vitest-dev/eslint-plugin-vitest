@@ -4,6 +4,10 @@ import {
   parseVitestFnCall,
 } from '../utils/parse-vitest-fn-call'
 import { AST_NODE_TYPES, TSESTree } from '@typescript-eslint/utils'
+import {
+  replaceAccessorFixer,
+  replaceMatcherArgumentsFixer,
+} from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-called-once'
 type MESSAGE_IDS = 'preferCalledOnce'
@@ -52,9 +56,9 @@ export default createEslintRule<Options, MESSAGE_IDS>({
             data: { replacedMatcherName },
             messageId: 'preferCalledOnce',
             node: matcher,
-            fix: (fixer) => [
-              fixer.replaceText(matcher, replacedMatcherName),
-              fixer.remove(vitestFnCall.args[0]),
+            fix: () => [
+              replaceAccessorFixer(matcher, replacedMatcherName),
+              replaceMatcherArgumentsFixer(context, vitestFnCall),
             ],
           })
         }

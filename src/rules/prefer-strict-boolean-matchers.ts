@@ -1,5 +1,9 @@
 import { createEslintRule, getAccessorValue } from '../utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
+import {
+  replaceAccessorFixer,
+  replaceMatcherArgumentsFixer,
+} from '../utils/fixer-utils'
 
 type MESSAGE_IDS = 'preferToBeTrue' | 'preferToBeFalse'
 const RULE_NAME = 'prefer-strict-boolean-matchers'
@@ -36,15 +40,9 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           context.report({
             node: vitestFnCall.matcher,
             messageId: 'preferToBeFalse',
-            fix: (fixer) => [
-              fixer.replaceText(vitestFnCall.matcher, 'toBe'),
-              fixer.insertTextAfterRange(
-                [
-                  vitestFnCall.matcher.range[0],
-                  vitestFnCall.matcher.range[1] + 1,
-                ],
-                'false',
-              ),
+            fix: () => [
+              replaceAccessorFixer(vitestFnCall.matcher, 'toBe'),
+              replaceMatcherArgumentsFixer(context, vitestFnCall, 'false'),
             ],
           })
         }
@@ -52,15 +50,9 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           context.report({
             node: vitestFnCall.matcher,
             messageId: 'preferToBeTrue',
-            fix: (fixer) => [
-              fixer.replaceText(vitestFnCall.matcher, 'toBe'),
-              fixer.insertTextAfterRange(
-                [
-                  vitestFnCall.matcher.range[0],
-                  vitestFnCall.matcher.range[1] + 1,
-                ],
-                'true',
-              ),
+            fix: () => [
+              replaceAccessorFixer(vitestFnCall.matcher, 'toBe'),
+              replaceMatcherArgumentsFixer(context, vitestFnCall, 'true'),
             ],
           })
         }

@@ -171,3 +171,22 @@ export const removeExtraArgumentsFixer = (
     text: from === 0 ? '()' : ')',
   }
 }
+
+/**
+ * Replaces all the arguments given to the matcher of the `expect` call with the
+ * given `text`, or removes them if no `text` is given.
+ */
+export const replaceMatcherArgumentsFixer = (
+  context: TSESLint.RuleContext<string, readonly unknown[]>,
+  expectFnCall: ParsedExpectVitestFnCall,
+  text = '',
+): TSESLint.RuleFix => {
+  // the parsed node could be a call chained off the matcher, e.g. `.then()`
+  const matcherCall = expectFnCall.matcher.parent
+    .parent as TSESTree.CallExpression
+
+  return {
+    range: removeExtraArgumentsFixer(context, matcherCall, 0).range,
+    text: `(${text})`,
+  }
+}

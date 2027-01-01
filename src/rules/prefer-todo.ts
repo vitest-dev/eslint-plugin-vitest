@@ -10,7 +10,10 @@ import {
   parseVitestFnCall,
 } from '../utils/parse-vitest-fn-call'
 import { hasOnlyOneArgument } from '../utils/msc'
-import { replaceAccessorFixer } from '../utils/fixer-utils'
+import {
+  removeExtraArgumentsFixer,
+  replaceAccessorFixer,
+} from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-todo'
 
@@ -83,7 +86,9 @@ export default createEslintRule<Options, MESSAGE_IDS>({
             messageId: 'emptyTest',
             node,
             fix: (fixer) => [
-              fixer.removeRange([title.range[1], callback.range[1]]),
+              // remove everything after the title, including a timeout,
+              // since `test.todo` only accepts a title
+              removeExtraArgumentsFixer(context, node, 1),
               createTodoFixer(vitestFnCall, fixer),
             ],
           })
