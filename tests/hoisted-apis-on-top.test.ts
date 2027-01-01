@@ -30,6 +30,24 @@ if (foo) {
   ],
   invalid: [
     {
+      code: "if (foo) { vi[mock]('foo'); }",
+      errors: [
+        {
+          messageId: 'hoistedApisOnTop',
+          suggestions: [
+            {
+              messageId: 'suggestMoveHoistedApiToTop',
+              output: "vi[mock]('foo');\nif (foo) { ; }",
+            },
+            {
+              messageId: 'suggestReplaceMockWithDoMock',
+              output: "if (foo) { vi['doMock']('foo'); }",
+            },
+          ],
+        },
+      ],
+    },
+    {
       code: `
 if (foo) {
   vi.mock('foo', () => {});

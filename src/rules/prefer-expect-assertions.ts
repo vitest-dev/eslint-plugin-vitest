@@ -9,7 +9,10 @@ import {
   isTypeOfVitestFnCall,
   parseVitestFnCall,
 } from '../utils/parse-vitest-fn-call'
-import { removeExtraArgumentsFixer } from '../utils/fixer-utils'
+import {
+  removeExtraArgumentsFixer,
+  replaceAccessorFixer,
+} from '../utils/fixer-utils'
 
 type Options = {
   onlyFunctionsWithAsyncKeyword?: boolean
@@ -169,8 +172,8 @@ export default createEslintRule<Options[], MessageIds>({
             suggest: [
               {
                 messageId: 'suggestReplacingWithAssertions',
-                fix: (fixer) =>
-                  fixer.replaceText(expectFnCall.members[0], 'assertions'),
+                fix: () =>
+                  replaceAccessorFixer(expectFnCall.members[0], 'assertions'),
               },
             ],
           })

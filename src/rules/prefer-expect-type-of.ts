@@ -1,6 +1,10 @@
 import { AST_NODE_TYPES } from '@typescript-eslint/utils'
 import { createEslintRule, getAccessorValue } from '../utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
+import {
+  replaceAccessorFixer,
+  replaceArgumentFixer,
+} from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-expect-type-of'
 
@@ -50,10 +54,6 @@ export default createEslintRule<[], MessageId>({
 
         const valueText = context.sourceCode.getText(firstArg.argument)
         const typeText = context.sourceCode.getText(matcherArg)
-        const modifierText = vitestFnCall.modifiers
-          .map((mod) => getAccessorValue(mod))
-          .join('.')
-        const modifierPrefix = modifierText ? `.${modifierText}` : ''
 
         context.report({
           node,
@@ -62,12 +62,11 @@ export default createEslintRule<[], MessageId>({
             value: valueText,
             type: typeText,
           },
-          fix(fixer) {
-            return fixer.replaceText(
-              node,
-              `expect(${valueText})${modifierPrefix}.toBeTypeOf(${typeText})`,
-            )
-          },
+          fix: () => [
+            // remove the "typeof" operator
+            replaceArgumentFixer(context, firstArg, firstArg.argument),
+            replaceAccessorFixer(vitestFnCall.matcher, 'toBeTypeOf'),
+          ],
         })
       },
     }

@@ -58,6 +58,21 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: 'it("it1", () => { expect["hasAssertions"](); })',
+      options: [{ disallowHasAssertions: true }],
+      errors: [
+        {
+          messageId: 'preferAssertionsOverHasAssertions',
+          suggestions: [
+            {
+              messageId: 'suggestReplacingWithAssertions',
+              output: 'it("it1", () => { expect[\'assertions\'](); })',
+            },
+          ],
+        },
+      ],
+    },
+    {
       code: 'it("it1", () => foo())',
       errors: [
         {

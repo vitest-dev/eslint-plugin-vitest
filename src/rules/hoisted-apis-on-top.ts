@@ -1,5 +1,6 @@
 import { AST_NODE_TYPES, TSESLint, TSESTree } from '@typescript-eslint/utils'
 import { createEslintRule } from '../utils'
+import { replaceAccessorFixer } from '../utils/fixer-utils'
 
 const RULE_NAME = 'hoisted-apis-on-top'
 
@@ -139,9 +140,7 @@ export default createEslintRule<[], MESSAGE_ID>({
           if (property.name === 'mock')
             suggestions.push({
               messageId: 'suggestReplaceMockWithDoMock',
-              fix(fixer) {
-                return fixer.replaceText(property, 'doMock')
-              },
+              fix: () => replaceAccessorFixer(property, 'doMock'),
             })
 
           context.report({

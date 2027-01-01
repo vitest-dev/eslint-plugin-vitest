@@ -1,10 +1,11 @@
-import { AST_NODE_TYPES, TSESTree } from '@typescript-eslint/utils'
+import { AST_NODE_TYPES, TSESLint, TSESTree } from '@typescript-eslint/utils'
 import { createEslintRule, getAccessorValue } from '../utils'
 import {
   ParsedExpectVitestFnCall,
   parseVitestFnCall,
 } from '../utils/parse-vitest-fn-call'
 import { SourceCode } from '@typescript-eslint/utils/ts-eslint'
+import { getArgumentText, replaceAccessorFixer } from '../utils/fixer-utils'
 
 type MESSAGE_IDS = 'preferCalledExactlyOnceWith'
 const RULE_NAME = 'prefer-called-exactly-once-with'
@@ -24,6 +25,7 @@ const MOCK_CALL_RESET_METHODS = [
 type CombinedMatcher = (typeof MATCHERS_TO_COMBINE)[number]
 
 type MatcherReference = {
+  matcher: ParsedExpectVitestFnCall['matcher']
   matcherName: CombinedMatcher
   callExpression: TSESTree.CallExpression
 }
@@ -42,8 +44,11 @@ const getExpectText = (
 
 const getArgumentsText = (
   callExpression: TSESTree.CallExpression,
-  source: Readonly<SourceCode>,
-) => callExpression.arguments.map((arg) => source.getText(arg)).join(', ')
+  context: TSESLint.RuleContext<string, readonly unknown[]>,
+) =>
+  callExpression.arguments
+    .map((arg) => getArgumentText(context, arg))
+    .join(', ')
 
 const getValidExpectCall = (
   vitestFnCall: ReturnType<typeof parseVitestFnCall>,
@@ -57,11 +62,6 @@ const getValidExpectCall = (
     return null
 
   return vitestFnCall
-}
-
-const getMatcherName = (vitestFnCall: ReturnType<typeof parseVitestFnCall>) => {
-  const validExpectCall = getValidExpectCall(vitestFnCall)
-  return validExpectCall ? getAccessorValue(validExpectCall.matcher) : null
 }
 
 const getExpectArgText = ({ callee }: TSESTree.CallExpression) => {
@@ -131,11 +131,6 @@ const hasMockResetBetween = (
   )
 }
 
-const getMemberProperty = (expression: TSESTree.CallExpression) =>
-  expression.callee.type === AST_NODE_TYPES.MemberExpression
-    ? expression.callee.property
-    : null
-
 export default createEslintRule<Options, MESSAGE_IDS>({
   name: RULE_NAME,
   meta: {
@@ -170,25 +165,25 @@ export default createEslintRule<Options, MESSAGE_IDS>({
       const expectMatcherMap = new Map<string, Readonly<MatcherReference>[]>()
 
       for (const callExpression of callExpressions) {
-        const matcherName = getMatcherName(
+        const expectCall = getValidExpectCall(
           parseVitestFnCall(callExpression, context),
         )
+        if (!expectCall) continue
+
+        const { matcher } = expectCall
+        const matcherName = getAccessorValue(matcher)
         const expectedText = getExpectText(callExpression.callee, sourceCode)
-        if (!matcherName || !hasMatchersToCombine(matcherName) || !expectedText)
-          continue
+        if (!hasMatchersToCombine(matcherName) || !expectedText) continue
 
         const existingNodes = expectMatcherMap.get(expectedText) ?? []
         const newTargetNodes = [
           ...existingNodes,
-          { matcherName, callExpression },
+          { matcher, matcherName, callExpression },
         ] as const satisfies MatcherReference[]
         expectMatcherMap.set(expectedText, newTargetNodes)
       }
 
-      for (const [
-        expectedText,
-        matcherReferences,
-      ] of expectMatcherMap.entries()) {
+      for (const matcherReferences of expectMatcherMap.values()) {
         if (matcherReferences.length !== 2) continue
 
         if (
@@ -203,18 +198,10 @@ export default createEslintRule<Options, MESSAGE_IDS>({
         )
         if (!targetArgNode) continue
 
-        const argsText = getArgumentsText(
-          targetArgNode.callExpression,
-          sourceCode,
-        )
+        const argsText = getArgumentsText(targetArgNode.callExpression, context)
 
         const [firstMatcherReference, secondMatcherReference] =
           matcherReferences
-        const targetNode = getMemberProperty(
-          secondMatcherReference.callExpression,
-        )
-        if (!targetNode) continue
-
         const { callExpression: firstCallExpression } = firstMatcherReference
         const { callExpression: secondCallExpression } = secondMatcherReference
 
@@ -225,20 +212,14 @@ export default createEslintRule<Options, MESSAGE_IDS>({
 
         context.report({
           messageId: 'preferCalledExactlyOnceWith',
-          node: targetNode,
+          node: secondMatcherReference.matcher,
           fix(fixer) {
-            const indentation = sourceCode.text.slice(
-              firstCallExpression.parent.range[0],
-              firstCallExpression.range[0],
-            )
             const typesParam = targetArgNode.callExpression.typeArguments
               ? sourceCode.text.slice(
                   targetArgNode.callExpression.typeArguments.range[0],
                   targetArgNode.callExpression.typeArguments.range[1],
                 )
               : ''
-
-            const replacement = `${indentation}${expectedText}.toHaveBeenCalledExactlyOnceWith${typesParam}(${argsText})`
 
             const lineStart = sourceCode.getIndexFromLoc({
               line: secondCallExpression.parent.loc.start.line,
@@ -249,7 +230,17 @@ export default createEslintRule<Options, MESSAGE_IDS>({
               column: 0,
             })
             return [
-              fixer.replaceText(firstCallExpression, replacement),
+              replaceAccessorFixer(
+                firstMatcherReference.matcher,
+                'toHaveBeenCalledExactlyOnceWith',
+              ),
+              fixer.replaceTextRange(
+                [
+                  firstCallExpression.callee.range[1],
+                  firstCallExpression.range[1],
+                ],
+                `${typesParam}(${argsText})`,
+              ),
               fixer.removeRange([lineStart, lineEnd]),
             ]
           },
