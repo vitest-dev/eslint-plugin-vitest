@@ -540,5 +540,39 @@ ruleTester.run(rule.name, rule, {
         },
       ],
     },
+    {
+      // Renaming inside `describe` must import `it` when only `test` is
+      // imported from vitest, otherwise the fixed code is undefined.
+      code: 'import { describe, expect, test } from "vitest"\ndescribe("cart", () => { test("adds", () => { expect(1).toBe(1) }) })',
+      output:
+        'import { describe, expect, test, it } from "vitest"\ndescribe("cart", () => { it("adds", () => { expect(1).toBe(1) }) })',
+      errors: [{ messageId: 'consistentMethodWithinDescribe' }],
+    },
+    {
+      // The opposite direction adds `test` and keeps the `it` import, which
+      // may still be used outside `describe`.
+      code: 'import { describe, it } from "vitest"\ndescribe("cart", () => { it("adds", () => {}) })',
+      output:
+        'import { describe, it, test } from "vitest"\ndescribe("cart", () => { test("adds", () => {}) })',
+      options: [{ fn: TestCaseName.it, withinDescribe: TestCaseName.test }],
+      errors: [{ messageId: 'consistentMethodWithinDescribe' }],
+    },
+    {
+      // Several renamed calls only add the missing import once.
+      code: 'import { describe, test } from "vitest"\ndescribe("cart", () => { test("a", () => {}); test.only("b", () => {}) })',
+      output:
+        'import { describe, test, it } from "vitest"\ndescribe("cart", () => { it("a", () => {}); it.only("b", () => {}) })',
+      errors: [
+        { messageId: 'consistentMethodWithinDescribe' },
+        { messageId: 'consistentMethodWithinDescribe' },
+      ],
+    },
+    {
+      // No import change when the preferred name is already imported.
+      code: 'import { describe, test, it } from "vitest"\ndescribe("cart", () => { test("adds", () => {}) })',
+      output:
+        'import { describe, test, it } from "vitest"\ndescribe("cart", () => { it("adds", () => {}) })',
+      errors: [{ messageId: 'consistentMethodWithinDescribe' }],
+    },
   ],
 })
