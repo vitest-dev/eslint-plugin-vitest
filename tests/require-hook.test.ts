@@ -3,6 +3,10 @@ import { ruleTester } from './ruleTester'
 
 ruleTester.run(rule.name, rule, {
   valid: [
+    `
+      const myTest = test.extend({ value: 1 })
+      myTest('a', () => {})
+    `,
     'describe()',
     `describe.for([])('%s', (value) => {})`,
     `describe('a test', () =>

@@ -118,6 +118,26 @@ ruleTester.run(rule.name, rule, {
 
 ruleTester.run(rule.name, rule, {
   valid: [
+    // `globals: true`, so `test` is not imported
+    `
+      const myTest = test.extend({ value: 1 })
+      myTest('first', () => { expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1) })
+      myTest('second', () => { expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1) })
+    `,
+    `
+      const base = it.extend({ value: 1 })
+      const myTest = base.extend({ other: 2 })
+      myTest('first', () => { expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1) })
+      myTest('second', () => { expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1) })
+    `,
+    {
+      code: `
+        const myTest = spec.extend({ value: 1 })
+        myTest('first', () => { expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1) })
+        myTest('second', () => { expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1); expect(1).toBe(1) })
+      `,
+      settings: { vitest: { globalAliases: { test: ['spec'] } } },
+    },
     `
       import { it as base, describe, expect } from 'vitest'
       const test = base.extend({})

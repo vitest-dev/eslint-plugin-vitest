@@ -48,6 +48,14 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: `
+        const myTest = test.extend({ value: 1 })
+        myTest('a', () => {})
+        myTest('a', () => {})
+      `,
+      errors: [{ messageId: 'multipleTestTitle' }],
+    },
+    {
       code: `describe('foo', () => {
      it('works', () => {});
      it('works', () => {});
