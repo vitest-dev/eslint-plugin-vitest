@@ -34,6 +34,32 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: 'expect((a, b) === (c, d)).toBe(true);',
+      errors: [
+        {
+          messageId: 'useEqualityMatcher',
+          suggestions: expectSuggestions(
+            (equalityMatcher) => `expect((a, b)).${equalityMatcher}((c, d));`,
+          ),
+          column: 27,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'expect(a === b).toBe(true as boolean);',
+      errors: [
+        {
+          messageId: 'useEqualityMatcher',
+          suggestions: expectSuggestions(
+            (equalityMatcher) => `expect(a).${equalityMatcher}(b);`,
+          ),
+          column: 17,
+          line: 1,
+        },
+      ],
+    },
+    {
       code: 'expect(a === b).toBe(true);',
       errors: [
         {
@@ -159,7 +185,7 @@ ruleTester.run(rule.name, rule, {
         {
           messageId: 'useEqualityMatcher',
           suggestions: expectSuggestions(
-            (equalityMatcher) => `expect(a).resolves.${equalityMatcher}(b);`,
+            (equalityMatcher) => `expect(a)["resolves"].${equalityMatcher}(b);`,
           ),
           column: 33,
           line: 1,
@@ -172,7 +198,8 @@ ruleTester.run(rule.name, rule, {
         {
           messageId: 'useEqualityMatcher',
           suggestions: expectSuggestions(
-            (equalityMatcher) => `expect(a).resolves.${equalityMatcher}(b);`,
+            (equalityMatcher) =>
+              `expect(a)["resolves"]['${equalityMatcher}'](b);`,
           ),
           column: 36,
           line: 1,

@@ -17,6 +17,16 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: '(obj.a) = vi.fn();',
+      output: "vi.spyOn(obj, 'a').mockImplementation(() => undefined);",
+      errors: [{ messageId: 'useViSpayOn', column: 1, line: 1 }],
+    },
+    {
+      code: '(a, b)[c, d] = vi.fn((e, f));',
+      output: 'vi.spyOn((a, b), (c, d)).mockImplementation((e, f));',
+      errors: [{ messageId: 'useViSpayOn', column: 1, line: 1 }],
+    },
+    {
       code: 'obj.a = vi.fn(); const test = 10;',
       output:
         "vi.spyOn(obj, 'a').mockImplementation(() => undefined); const test = 10;",
@@ -136,7 +146,7 @@ ruleTester.run(rule.name, rule, {
     {
       code: '(window as any).fetch = vi.fn()',
       output:
-        "vi.spyOn((window as any), 'fetch').mockImplementation(() => undefined)",
+        "vi.spyOn(window as any, 'fetch').mockImplementation(() => undefined)",
       errors: [
         {
           messageId: 'useViSpayOn',

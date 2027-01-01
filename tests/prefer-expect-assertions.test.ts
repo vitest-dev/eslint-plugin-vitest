@@ -280,7 +280,7 @@ it('my test description', (context) => {context.expect.assertions();
           suggestions: [
             {
               messageId: 'suggestRemovingExtraArguments',
-              output: 'it("it1", function() {expect.assertions(1,);})',
+              output: 'it("it1", function() {expect.assertions(1);})',
             },
           ],
         },
@@ -296,7 +296,7 @@ it('my test description', (context) => {context.expect.assertions();
           suggestions: [
             {
               messageId: 'suggestRemovingExtraArguments',
-              output: 'it("it1", function() {expect.assertions(1,);})',
+              output: 'it("it1", function() {expect.assertions(1);})',
             },
           ],
         },

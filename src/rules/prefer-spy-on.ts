@@ -1,5 +1,6 @@
 import { AST_NODE_TYPES, TSESLint, TSESTree } from '@typescript-eslint/utils'
 import { createEslintRule, getNodeName } from '../utils'
+import { getArgumentText } from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-spy-on'
 type MESSAGE_IDS = 'useViSpayOn'
@@ -51,7 +52,7 @@ const getAutoFixMockImplementation = (
   if (hasMockImplementationAlready) return ''
 
   const [arg] = vitestFnCall.arguments
-  const argSource = arg && context.sourceCode.getText(arg)
+  const argSource = arg && getArgumentText(context, arg)
 
   return argSource
     ? `.mockImplementation(${argSource})`
@@ -87,30 +88,17 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           node,
           messageId: 'useViSpayOn',
           fix(fixer) {
-            const lefPropQuote =
+            const object = getArgumentText(context, left.object)
+            const property =
               left.property.type === AST_NODE_TYPES.Identifier && !left.computed
-                ? "'"
-                : ''
-
-            const mockImplementation = getAutoFixMockImplementation(
-              vitestFnCall,
-              context,
-            )
-
-            const tokenAfterObject = context.sourceCode.getTokenAfter(
-              left.object,
-              (token) => token.value !== ')',
-            )!
+                ? `'${left.property.name}'`
+                : getArgumentText(context, left.property)
 
             return [
-              fixer.insertTextBefore(left, 'vi.spyOn('),
+              // the start of the assignment includes any parentheses around the left side
               fixer.replaceTextRange(
-                [tokenAfterObject.range[0], left.property.range[0]],
-                `, ${lefPropQuote}`,
-              ),
-              fixer.replaceTextRange(
-                [left.property.range[1], vitestFnCall.range[1]],
-                `${lefPropQuote})${mockImplementation}`,
+                [node.range[0], vitestFnCall.range[1]],
+                `vi.spyOn(${object}, ${property})${getAutoFixMockImplementation(vitestFnCall, context)}`,
               ),
             ]
           },

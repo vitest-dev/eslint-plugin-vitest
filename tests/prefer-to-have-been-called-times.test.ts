@@ -23,6 +23,21 @@ ruleTester.run(rule.name, rule, {
 
   invalid: [
     {
+      code: 'expect(method. mock. calls).toHaveLength(0);',
+      output: 'expect(method).toHaveBeenCalledTimes(0);',
+      errors: [{ messageId: 'preferMatcher', column: 29, line: 1 }],
+    },
+    {
+      code: '(expect(method.mock.calls)).toHaveLength(0);',
+      output: '(expect(method)).toHaveBeenCalledTimes(0);',
+      errors: [{ messageId: 'preferMatcher', column: 29, line: 1 }],
+    },
+    {
+      code: "expect(method.mock.calls)['toHaveLength'](0);",
+      output: "expect(method)['toHaveBeenCalledTimes'](0);",
+      errors: [{ messageId: 'preferMatcher', column: 27, line: 1 }],
+    },
+    {
       code: 'expect(method.mock.calls).toHaveLength(1);',
       output: 'expect(method).toHaveBeenCalledTimes(1);',
       errors: [

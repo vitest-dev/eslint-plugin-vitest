@@ -149,6 +149,30 @@ ruleTester.run(rule.name, rule, {
 
   invalid: [
     {
+      code: "vi.fn()['mockImplementation'](() => 1)",
+      output: "vi.fn()['mockReturnValue'](1)",
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          column: 9,
+          line: 1,
+          data: { replacement: 'mockReturnValue' },
+        },
+      ],
+    },
+    {
+      code: 'vi.fn().mockImplementation(() => (1, 2))',
+      output: 'vi.fn().mockReturnValue((1, 2))',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          column: 9,
+          line: 1,
+          data: { replacement: 'mockReturnValue' },
+        },
+      ],
+    },
+    {
       code: 'vi.fn().mockImplementation(() => "hello sunshine")',
       output: 'vi.fn().mockReturnValue("hello sunshine")',
       errors: [

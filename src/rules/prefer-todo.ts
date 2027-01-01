@@ -4,13 +4,13 @@ import {
   getAccessorValue,
   isFunction,
   isStringNode,
-  replaceAccessorFixer,
 } from '../utils'
 import {
   ParsedVitestFnCall,
   parseVitestFnCall,
 } from '../utils/parse-vitest-fn-call'
 import { hasOnlyOneArgument } from '../utils/msc'
+import { replaceAccessorFixer } from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-todo'
 

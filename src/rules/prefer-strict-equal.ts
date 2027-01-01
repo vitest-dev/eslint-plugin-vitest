@@ -1,10 +1,7 @@
-import {
-  createEslintRule,
-  isSupportedAccessor,
-  replaceAccessorFixer,
-} from '../utils'
+import { createEslintRule, isSupportedAccessor } from '../utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
 import { EqualityMatcher } from '../utils/types'
+import { replaceAccessorFixer } from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-strict-equal'
 export type MESSAGE_IDS = 'useToStrictEqual' | 'suggestReplaceWithStrictEqual'

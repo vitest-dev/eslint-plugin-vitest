@@ -20,6 +20,47 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: '((expect(undefined)).not).toBeDefined();',
+      output: '((expect(undefined))).toBeUndefined();',
+      errors: [{ messageId: 'useToBeUndefined', column: 27, line: 1 }],
+    },
+    {
+      code: `expect(undefined)
+  .resolves
+  .not
+  .toBeDefined();`,
+      output: `expect(undefined)
+  .resolves
+  ${''}
+  .toBeUndefined();`,
+      errors: [{ messageId: 'useToBeUndefined', column: 4, line: 4 }],
+    },
+    {
+      code: 'expect(undefined).resolves.not.toBeDefined();',
+      output: 'expect(undefined).resolves.toBeUndefined();',
+      errors: [{ messageId: 'useToBeUndefined', column: 32, line: 1 }],
+    },
+    {
+      code: 'expect("a string").not.toBe(undefined);',
+      output: 'expect("a string").toBeDefined();',
+      errors: [{ messageId: 'useToBeDefined', column: 24, line: 1 }],
+    },
+    {
+      code: 'expect("a string").rejects.not.toBe(undefined);',
+      output: 'expect("a string").rejects.toBeDefined();',
+      errors: [{ messageId: 'useToBeDefined', column: 32, line: 1 }],
+    },
+    {
+      code: 'expect(a).resolves.toBe(null).then(b);',
+      output: 'expect(a).resolves.toBeNull().then(b);',
+      errors: [{ messageId: 'useToBeNull', column: 20, line: 1 }],
+    },
+    {
+      code: 'expect(a).toBe((null));',
+      output: 'expect(a).toBeNull();',
+      errors: [{ messageId: 'useToBeNull', column: 11, line: 1 }],
+    },
+    {
       code: 'expect(value).toEqual("my string");',
       output: 'expect(value).toBe("my string");',
       errors: [{ messageId: 'useToBe' }],

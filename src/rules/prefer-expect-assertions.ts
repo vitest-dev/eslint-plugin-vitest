@@ -3,17 +3,13 @@ import {
   type TSESLint,
   type TSESTree,
 } from '@typescript-eslint/utils'
-import {
-  createEslintRule,
-  getAccessorValue,
-  isFunction,
-  removeExtraArgumentsFixer,
-} from '../utils'
+import { createEslintRule, getAccessorValue, isFunction } from '../utils'
 import {
   ParsedExpectVitestFnCall,
   isTypeOfVitestFnCall,
   parseVitestFnCall,
 } from '../utils/parse-vitest-fn-call'
+import { removeExtraArgumentsFixer } from '../utils/fixer-utils'
 
 type Options = {
   onlyFunctionsWithAsyncKeyword?: boolean

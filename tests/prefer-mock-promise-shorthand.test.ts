@@ -34,6 +34,30 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: "vi.fn()['mockImplementation'](() => Promise.resolve(1))",
+      output: "vi.fn()['mockResolvedValue'](1)",
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          column: 9,
+          line: 1,
+          data: { replacement: 'mockResolvedValue' },
+        },
+      ],
+    },
+    {
+      code: 'vi.fn().mockImplementation(() => Promise.resolve((1, 2)))',
+      output: 'vi.fn().mockResolvedValue((1, 2))',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          column: 9,
+          line: 1,
+          data: { replacement: 'mockResolvedValue' },
+        },
+      ],
+    },
+    {
       code: 'vi.fn().mockImplementation(() => Promise.resolve(42))',
       output: 'vi.fn().mockResolvedValue(42)',
       errors: [

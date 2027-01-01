@@ -1,18 +1,16 @@
 import { TSESLint, AST_NODE_TYPES, TSESTree } from '@typescript-eslint/utils'
-import {
-  AccessorNode,
-  createEslintRule,
-  getAccessorValue,
-  isIdentifier,
-  removeExtraArgumentsFixer,
-  replaceAccessorFixer,
-} from '../utils'
+import { createEslintRule, getAccessorValue, isIdentifier } from '../utils'
 import {
   getFirstMatcherArg,
   ParsedExpectVitestFnCall,
   parseVitestFnCall,
 } from '../utils/parse-vitest-fn-call'
 import { EqualityMatcher } from '../utils/types'
+import {
+  removeExtraArgumentsFixer,
+  replaceAccessorFixer,
+  updateNotModifierFixer,
+} from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-to-be'
 
@@ -67,8 +65,7 @@ const reportPreferToBe = (
   context: TSESLint.RuleContext<MessageId, unknown[]>,
   whatToBe: ToBeWhat,
   expectFnCall: ParsedExpectVitestFnCall,
-  func: TSESTree.CallExpression,
-  modifierNode?: AccessorNode,
+  removeNot = false,
 ) => {
   context.report({
     messageId: `useToBe${whatToBe}`,
@@ -77,13 +74,18 @@ const reportPreferToBe = (
         replaceAccessorFixer(fixer, expectFnCall.matcher, `toBe${whatToBe}`),
       ]
 
-      if (expectFnCall.args?.length && whatToBe !== '')
-        fixes.push(removeExtraArgumentsFixer(fixer, context, func, 0))
-
-      if (modifierNode) {
+      if (removeNot) {
         fixes.push(
-          fixer.removeRange([modifierNode.range[0] - 1, modifierNode.range[1]]),
+          ...updateNotModifierFixer(fixer, context, expectFnCall, false),
         )
+      }
+
+      if (expectFnCall.args.length && whatToBe !== '') {
+        // the parsed node could be a call chained off the matcher, e.g. `.then()`
+        const matcherCall = expectFnCall.matcher.parent
+          .parent as TSESTree.CallExpression
+
+        fixes.push(removeExtraArgumentsFixer(fixer, context, matcherCall, 0))
       }
 
       return fixes
@@ -118,20 +120,16 @@ export default createEslintRule<[], MessageId>({
         if (vitestFnCall?.type !== 'expect') return
 
         const matcherName = getAccessorValue(vitestFnCall.matcher)
-        const notModifier = vitestFnCall.modifiers.find(
+        const hasNot = vitestFnCall.modifiers.some(
           (node) => getAccessorValue(node) === 'not',
         )
 
-        if (
-          notModifier &&
-          ['toBeUndefined', 'toBeDefined'].includes(matcherName)
-        ) {
+        if (hasNot && ['toBeUndefined', 'toBeDefined'].includes(matcherName)) {
           reportPreferToBe(
             context,
             matcherName === 'toBeDefined' ? 'Undefined' : 'Defined',
             vitestFnCall,
-            node,
-            notModifier,
+            true,
           )
           return
         }
@@ -143,23 +141,23 @@ export default createEslintRule<[], MessageId>({
           return
 
         if (isNullEqualityMatcher(vitestFnCall)) {
-          reportPreferToBe(context, 'Null', vitestFnCall, node)
+          reportPreferToBe(context, 'Null', vitestFnCall)
           return
         }
 
         if (isFirstArgumentIdentifier(vitestFnCall, 'undefined')) {
-          const name = notModifier ? 'Defined' : 'Undefined'
-          reportPreferToBe(context, name, vitestFnCall, node)
+          const name = hasNot ? 'Defined' : 'Undefined'
+          reportPreferToBe(context, name, vitestFnCall, hasNot)
           return
         }
 
         if (isFirstArgumentIdentifier(vitestFnCall, 'NaN')) {
-          reportPreferToBe(context, 'NaN', vitestFnCall, node)
+          reportPreferToBe(context, 'NaN', vitestFnCall)
           return
         }
 
         if (shouldUseToBe(vitestFnCall) && matcherName !== EqualityMatcher.toBe)
-          reportPreferToBe(context, '', vitestFnCall, node)
+          reportPreferToBe(context, '', vitestFnCall)
       },
     }
   },

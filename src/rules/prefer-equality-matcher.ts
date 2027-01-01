@@ -4,8 +4,13 @@ import {
   getFirstMatcherArg,
   parseVitestFnCall,
 } from '../utils/parse-vitest-fn-call'
-import { EqualityMatcher, ModifierName } from '../utils/types'
+import { EqualityMatcher } from '../utils/types'
 import { isBooleanLiteral } from '../utils/msc'
+import {
+  replaceAccessorFixer,
+  replaceArgumentFixer,
+  updateNotModifierFixer,
+} from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-equality-matcher'
 type MESSAGE_IDS = 'useEqualityMatcher' | 'suggestEqualityMatcher'
@@ -40,7 +45,6 @@ export default createEslintRule<Options, MESSAGE_IDS>({
 
         const {
           arguments: [comparison],
-          range: [, expectCallEnd],
         } = expect
 
         const { matcher } = vitestFnCall
@@ -59,7 +63,6 @@ export default createEslintRule<Options, MESSAGE_IDS>({
 
         const matcherValue = matcherArg.value
 
-        const [modifier] = vitestFnCall.modifiers
         const hasNot = vitestFnCall.modifiers.some(
           (nod) => getAccessorValue(nod) === 'not',
         )
@@ -71,27 +74,22 @@ export default createEslintRule<Options, MESSAGE_IDS>({
         const buildFixer =
           (equalityMatcher: string): TSESLint.ReportFixFunction =>
           (fixer) => {
-            const { sourceCode } = context
-
-            let modifierText =
-              modifier && getAccessorValue(modifier) !== 'not'
-                ? `.${getAccessorValue(modifier)}`
-                : ''
-
-            if (addNotModifier) modifierText += `.${ModifierName.not}`
-
             return [
-              fixer.replaceText(
-                comparison,
-                sourceCode.getText(comparison.left),
+              // replace the comparison argument with the left-hand side of the comparison
+              replaceArgumentFixer(fixer, context, comparison, comparison.left),
+              ...updateNotModifierFixer(
+                fixer,
+                context,
+                vitestFnCall,
+                addNotModifier,
               ),
-              fixer.replaceTextRange(
-                [expectCallEnd, matcher.parent.range[1]],
-                `${modifierText}.${equalityMatcher}`,
-              ),
-              fixer.replaceText(
-                matcherArg,
-                sourceCode.getText(comparison.right),
+              replaceAccessorFixer(fixer, matcher, equalityMatcher),
+              // replace the matcher argument with the right-hand side of the comparison
+              replaceArgumentFixer(
+                fixer,
+                context,
+                vitestFnCall.args[0],
+                comparison.right,
               ),
             ]
           }

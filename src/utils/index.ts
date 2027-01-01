@@ -1,11 +1,6 @@
 // mostly adopted from https://github.com/jest-community/eslint-plugin-jest/blob/main/src/rules/utils/accessors.ts
 // initial license: https://github.com/jest-community/eslint-plugin-jest/blob/main/LICENSE
-import {
-  TSESLint,
-  AST_NODE_TYPES,
-  ESLintUtils,
-  TSESTree,
-} from '@typescript-eslint/utils'
+import { AST_NODE_TYPES, ESLintUtils, TSESTree } from '@typescript-eslint/utils'
 import {
   KnownMemberExpression,
   ParsedExpectVitestFnCall,
@@ -192,36 +187,6 @@ export const getStringValue = <S extends string>(node: StringNode<S>): S =>
   node?.type === AST_NODE_TYPES.TemplateLiteral
     ? node.quasis[0].value.raw
     : node?.value
-
-export const replaceAccessorFixer = (
-  fixer: TSESLint.RuleFixer,
-  node: AccessorNode,
-  text: string,
-) => {
-  return fixer.replaceText(
-    node,
-    node.type === AST_NODE_TYPES.Identifier ? text : `'${text}'`,
-  )
-}
-
-export const removeExtraArgumentsFixer = (
-  fixer: TSESLint.RuleFixer,
-  context: TSESLint.RuleContext<string, unknown[]>,
-  func: TSESTree.CallExpression,
-  from: number,
-): TSESLint.RuleFix => {
-  const firstArg = func.arguments[from]
-  const lastArg = func.arguments[func.arguments.length - 1]
-
-  const { sourceCode } = context
-
-  let tokenAfterLastParam = sourceCode.getTokenAfter(lastArg)!
-
-  if (tokenAfterLastParam.value === ',')
-    tokenAfterLastParam = sourceCode.getTokenAfter(tokenAfterLastParam)!
-
-  return fixer.removeRange([firstArg.range[0], tokenAfterLastParam.range[0]])
-}
 
 interface CalledKnownMemberExpression<
   Name extends string = string,

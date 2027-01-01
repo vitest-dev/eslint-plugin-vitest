@@ -1,6 +1,10 @@
 import { AST_NODE_TYPES } from '@typescript-eslint/utils'
 import { createEslintRule, isSupportedAccessor } from '../utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
+import {
+  replaceAccessorFixer,
+  replaceArgumentFixer,
+} from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-to-have-been-called-times'
 
@@ -61,14 +65,10 @@ export default createEslintRule({
           node: matcher,
           fix(fixer) {
             return [
-              fixer.removeRange([
-                object.property.range[0] - 1,
-                argument.range[1],
-              ]),
-              fixer.replaceTextRange(
-                [matcher.parent.object.range[1], matcher.parent.range[1]],
-                '.toHaveBeenCalledTimes',
-              ),
+              // remove the "mock.calls" accessor chain
+              replaceArgumentFixer(fixer, context, argument, object.object),
+              // replace the current matcher with "toHaveBeenCalledTimes"
+              replaceAccessorFixer(fixer, matcher, 'toHaveBeenCalledTimes'),
             ]
           },
         })

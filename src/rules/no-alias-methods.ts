@@ -1,9 +1,6 @@
-import {
-  createEslintRule,
-  getAccessorValue,
-  replaceAccessorFixer,
-} from '../utils'
+import { createEslintRule, getAccessorValue } from '../utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
+import { replaceAccessorFixer } from '../utils/fixer-utils'
 
 const RULE_NAME = 'no-alias-methods'
 export type MESSAGE_ID = 'noAliasMethods'
