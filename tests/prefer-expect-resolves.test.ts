@@ -21,6 +21,9 @@ ruleTester.run(rule.name, rule, {
           );
        });`,
     'expect().nothing();',
+    "it('passes', async () => { await expect(await getFn()).rejects.toThrow(); });",
+    "it('passes', async () => { await expect(await getFn()).rejects.not.toThrow(); });",
+    "it('passes', async () => { await expect(await a).resolves.toBe(1); });",
   ],
   invalid: [
     {
@@ -89,6 +92,26 @@ ruleTester.run(rule.name, rule, {
       code: "it('resolves', async () => { expect(await (setup(), p)).toBe(1); });",
       output:
         "it('resolves', async () => { await expect((setup(), p)).resolves.toBe(1); });",
+      errors: [
+        {
+          messageId,
+        },
+      ],
+    },
+    {
+      code: "it('passes', async () => { await expect(await a).toBe(1); });",
+      output:
+        "it('passes', async () => { await expect(a).resolves.toBe(1); });",
+      errors: [
+        {
+          messageId,
+        },
+      ],
+    },
+    {
+      code: "it('passes', async () => { expect(await a).not.toBe(1); });",
+      output:
+        "it('passes', async () => { await expect(a).resolves.not.toBe(1); });",
       errors: [
         {
           messageId,

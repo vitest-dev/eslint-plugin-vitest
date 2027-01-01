@@ -1,6 +1,7 @@
 import { AST_NODE_TYPES } from '@typescript-eslint/utils'
-import { createEslintRule } from '../utils'
+import { createEslintRule, getAccessorValue } from '../utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
+import { ModifierName } from '../utils/types'
 
 const RULE_NAME = 'prefer-expect-resolves'
 type MESSAGE_IDS = 'expectResolves'
@@ -33,7 +34,13 @@ export default createEslintRule<Options, MESSAGE_IDS>({
 
       const [awaitNode] = parent.arguments
 
-      if (awaitNode?.type === AST_NODE_TYPES.AwaitExpression) {
+      // `resolves` cannot be combined with an existing `resolves` or `rejects`
+      if (
+        awaitNode?.type === AST_NODE_TYPES.AwaitExpression &&
+        vitestFnCall.modifiers.every(
+          (modifier) => getAccessorValue(modifier) === ModifierName.not,
+        )
+      ) {
         context.report({
           node: awaitNode,
           messageId: 'expectResolves',
@@ -41,8 +48,7 @@ export default createEslintRule<Options, MESSAGE_IDS>({
             const { argument } = awaitNode
             const argumentText = context.sourceCode.getText(argument)
 
-            return [
-              fixer.insertTextBefore(parent, 'await '),
+            const fixes = [
               fixer.replaceText(
                 awaitNode,
                 argument.type === AST_NODE_TYPES.SequenceExpression
@@ -51,6 +57,11 @@ export default createEslintRule<Options, MESSAGE_IDS>({
               ),
               fixer.insertTextAfter(parent, '.resolves'),
             ]
+
+            if (node.parent.type !== AST_NODE_TYPES.AwaitExpression)
+              fixes.push(fixer.insertTextBefore(parent, 'await '))
+
+            return fixes
           },
         })
       }
