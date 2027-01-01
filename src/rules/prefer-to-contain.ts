@@ -13,8 +13,12 @@ import {
 import {
   CallExpressionWithSingleArgument,
   EqualityMatcher,
-  ModifierName,
 } from '../utils/types'
+import {
+  replaceAccessorFixer,
+  replaceArgumentFixer,
+  updateNotModifierFixer,
+} from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-to-contain'
 type MESSAGE_IDS = 'useToContain'
@@ -60,7 +64,6 @@ export default createEslintRule<Options, MESSAGE_IDS>({
 
         const {
           arguments: [includesCall],
-          range: [, expectCallEnd],
         } = expect
 
         const { matcher } = vitestFnCall
@@ -83,28 +86,28 @@ export default createEslintRule<Options, MESSAGE_IDS>({
         )
 
         context.report({
-          fix(fixer) {
-            const { sourceCode } = context
-
-            const addNotModifier = matcherArg.value === hasNot
-
-            return [
-              fixer.removeRange([
-                includesCall.callee.property.range[0] - 1,
-                includesCall.range[1],
-              ]),
-              fixer.replaceTextRange(
-                [expectCallEnd, matcher.parent.range[1]],
-                addNotModifier
-                  ? `.${ModifierName.not}.toContain`
-                  : '.toContain',
-              ),
-              fixer.replaceText(
-                vitestFnCall.args[0],
-                sourceCode.getText(includesCall.arguments[0]),
-              ),
-            ]
-          },
+          fix: () => [
+            // remove the "includes" call entirely
+            replaceArgumentFixer(
+              context,
+              includesCall,
+              includesCall.callee.object,
+            ),
+            ...updateNotModifierFixer(
+              context,
+              vitestFnCall,
+              // we need to negate the expectation if the current expected
+              // value is itself negated by the "not" modifier
+              matcherArg.value === hasNot,
+            ),
+            replaceAccessorFixer(matcher, 'toContain'),
+            // replace the matcher argument with the value from the "includes"
+            replaceArgumentFixer(
+              context,
+              vitestFnCall.args[0],
+              includesCall.arguments[0],
+            ),
+          ],
           messageId: 'useToContain',
           node: matcher,
         })

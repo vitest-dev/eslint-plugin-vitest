@@ -19,6 +19,36 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: "expect(fn)['toBeCalledOnce']();",
+      output: "expect(fn)['toBeCalledTimes'](1);",
+      errors: [
+        {
+          messageId: 'preferCalledTimes',
+          data: { replacedMatcherName: 'toBeCalledTimes' },
+        },
+      ],
+    },
+    {
+      code: 'expect(fn).toBeCalledOnce ();',
+      output: 'expect(fn).toBeCalledTimes (1);',
+      errors: [
+        {
+          messageId: 'preferCalledTimes',
+          data: { replacedMatcherName: 'toBeCalledTimes' },
+        },
+      ],
+    },
+    {
+      code: 'expect(fn).toBeCalledOnce(a);',
+      output: 'expect(fn).toBeCalledTimes(1);',
+      errors: [
+        {
+          messageId: 'preferCalledTimes',
+          data: { replacedMatcherName: 'toBeCalledTimes' },
+        },
+      ],
+    },
+    {
       code: 'expect(fn).toBeCalledOnce();',
       errors: [
         {

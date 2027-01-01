@@ -9,6 +9,11 @@ import { EqualityMatcher } from '../utils/types'
 import { isBooleanLiteral } from '../utils/msc'
 import { parsePluginSettings } from '../utils/parse-plugin-settings'
 import { require } from '../utils/require'
+import {
+  replaceAccessorFixer,
+  replaceArgumentFixer,
+  updateNotModifierFixer,
+} from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-comparison-matcher'
 type MESSAGE_IDS = 'useToBeComparison'
@@ -109,7 +114,6 @@ export default createEslintRule<Options, MESSAGE_IDS>({
 
         const {
           arguments: [comparison],
-          range: [, expectCallEnd],
         } = expect
 
         const { matcher } = vitestFnCall
@@ -126,7 +130,6 @@ export default createEslintRule<Options, MESSAGE_IDS>({
         )
           return
 
-        const [modifier] = vitestFnCall.modifiers
         const hasNot = vitestFnCall.modifiers.some(
           (nod) => getAccessorValue(nod) === 'not',
         )
@@ -139,29 +142,19 @@ export default createEslintRule<Options, MESSAGE_IDS>({
         if (!preferredMatcher || isComparingNonNumericTypes(comparison)) return
 
         context.report({
-          fix(fixer) {
-            const { sourceCode } = context
-
-            const modifierText =
-              modifier && getAccessorValue(modifier) !== 'not'
-                ? `.${getAccessorValue(modifier)}`
-                : ''
-
-            return [
-              fixer.replaceText(
-                comparison,
-                sourceCode.getText(comparison.left),
-              ),
-              fixer.replaceTextRange(
-                [expectCallEnd, matcher.parent.range[1]],
-                `${modifierText}.${preferredMatcher}`,
-              ),
-              fixer.replaceText(
-                matcherArg,
-                sourceCode.getText(comparison.right),
-              ),
-            ]
-          },
+          fix: () => [
+            // replace the comparison argument with the left-hand side of the comparison
+            replaceArgumentFixer(context, comparison, comparison.left),
+            // the preferred matcher already accounts for any negation
+            ...updateNotModifierFixer(context, vitestFnCall, false),
+            replaceAccessorFixer(matcher, preferredMatcher),
+            // replace the matcher argument with the right-hand side of the comparison
+            replaceArgumentFixer(
+              context,
+              vitestFnCall.args[0],
+              comparison.right,
+            ),
+          ],
           messageId: 'useToBeComparison',
           data: { preferredMatcher },
           node: matcher,

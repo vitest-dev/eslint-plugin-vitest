@@ -114,6 +114,11 @@ describe(rule.name, () => {
     ],
     invalid: [
       {
+        code: 'vi.mock("it\'s")',
+        output: 'vi.mock(import("it\'s"))',
+        errors: [{ messageId: 'preferImport' }],
+      },
+      {
         code: `vi.mock('foo', () => {})`,
         errors: [
           {
@@ -125,12 +130,12 @@ describe(rule.name, () => {
       {
         code: 'vi.mock("node:fs/promises")',
         errors: [{ messageId: 'preferImport', column: 1, line: 1 }],
-        output: "vi.mock(import('node:fs/promises'))",
+        output: 'vi.mock(import("node:fs/promises"))',
       },
       {
         code: 'vi.mock("./foo.js", () => ({ Foo: vi.fn() }))',
         errors: [{ messageId: 'preferImport', column: 1, line: 1 }],
-        output: "vi.mock(import('./foo.js'), () => ({ Foo: vi.fn() }))",
+        output: 'vi.mock(import("./foo.js"), () => ({ Foo: vi.fn() }))',
       },
       {
         code: `
@@ -155,12 +160,12 @@ describe(rule.name, () => {
       {
         code: 'vi.doMock("node:fs/promises")',
         errors: [{ messageId: 'preferImport', column: 1, line: 1 }],
-        output: "vi.doMock(import('node:fs/promises'))",
+        output: 'vi.doMock(import("node:fs/promises"))',
       },
       {
         code: 'vi.doMock("./foo.js", () => ({ Foo: vi.fn() }))',
         errors: [{ messageId: 'preferImport', column: 1, line: 1 }],
-        output: "vi.doMock(import('./foo.js'), () => ({ Foo: vi.fn() }))",
+        output: 'vi.doMock(import("./foo.js"), () => ({ Foo: vi.fn() }))',
       },
       {
         code: `

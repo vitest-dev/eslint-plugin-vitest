@@ -5,6 +5,10 @@ import {
   parseVitestFnCall,
 } from '../utils/parse-vitest-fn-call'
 import { EqualityMatcher } from '../utils/types'
+import {
+  replaceAccessorFixer,
+  replaceMatcherArgumentsFixer,
+} from '../utils/fixer-utils'
 
 export type MESSAGE_IDS = 'preferToBeFalsy'
 const RULE_NAME = 'prefer-to-be-falsy'
@@ -53,9 +57,9 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           context.report({
             node: vitestFnCall.matcher,
             messageId: 'preferToBeFalsy',
-            fix: (fixer) => [
-              fixer.replaceText(vitestFnCall.matcher, 'toBeFalsy'),
-              fixer.remove(vitestFnCall.args[0]),
+            fix: () => [
+              replaceAccessorFixer(vitestFnCall.matcher, 'toBeFalsy'),
+              replaceMatcherArgumentsFixer(context, vitestFnCall),
             ],
           })
         }

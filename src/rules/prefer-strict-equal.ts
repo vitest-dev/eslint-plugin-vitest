@@ -1,10 +1,7 @@
-import {
-  createEslintRule,
-  isSupportedAccessor,
-  replaceAccessorFixer,
-} from '../utils'
+import { createEslintRule, isSupportedAccessor } from '../utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
 import { EqualityMatcher } from '../utils/types'
+import { replaceAccessorFixer } from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-strict-equal'
 export type MESSAGE_IDS = 'useToStrictEqual' | 'suggestReplaceWithStrictEqual'
@@ -41,13 +38,8 @@ export default createEslintRule<Options, MESSAGE_IDS>({
             suggest: [
               {
                 messageId: 'suggestReplaceWithStrictEqual',
-                fix: (fixer) => [
-                  replaceAccessorFixer(
-                    fixer,
-                    matcher,
-                    EqualityMatcher.toStrictEqual,
-                  ),
-                ],
+                fix: () =>
+                  replaceAccessorFixer(matcher, EqualityMatcher.toStrictEqual),
               },
             ],
           })

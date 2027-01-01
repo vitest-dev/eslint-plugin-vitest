@@ -4,13 +4,16 @@ import {
   getAccessorValue,
   isFunction,
   isStringNode,
-  replaceAccessorFixer,
 } from '../utils'
 import {
   ParsedVitestFnCall,
   parseVitestFnCall,
 } from '../utils/parse-vitest-fn-call'
 import { hasOnlyOneArgument } from '../utils/msc'
+import {
+  removeExtraArgumentsFixer,
+  replaceAccessorFixer,
+} from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-todo'
 
@@ -40,7 +43,7 @@ function createTodoFixer(
   fixer: TSESLint.RuleFixer,
 ) {
   if (vitestFnCall.members.length)
-    return replaceAccessorFixer(fixer, vitestFnCall.members[0], 'todo')
+    return replaceAccessorFixer(vitestFnCall.members[0], 'todo')
 
   return fixer.replaceText(
     vitestFnCall.head.node,
@@ -83,7 +86,9 @@ export default createEslintRule<Options, MESSAGE_IDS>({
             messageId: 'emptyTest',
             node,
             fix: (fixer) => [
-              fixer.removeRange([title.range[1], callback.range[1]]),
+              // remove everything after the title, including a timeout,
+              // since `test.todo` only accepts a title
+              removeExtraArgumentsFixer(context, node, 1),
               createTodoFixer(vitestFnCall, fixer),
             ],
           })

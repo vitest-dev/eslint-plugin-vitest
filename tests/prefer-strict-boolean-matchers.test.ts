@@ -33,6 +33,26 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: "expect(a)['toBeTruthy']();",
+      output: "expect(a)['toBe'](true);",
+      errors: [{ messageId: 'preferToBeTrue' }],
+    },
+    {
+      code: "expect(a)['toBeFalsy']();",
+      output: "expect(a)['toBe'](false);",
+      errors: [{ messageId: 'preferToBeFalse' }],
+    },
+    {
+      code: 'expect(a).toBeTruthy ();',
+      output: 'expect(a).toBe (true);',
+      errors: [{ messageId: 'preferToBeTrue' }],
+    },
+    {
+      code: 'expect(a).toBeFalsy ();',
+      output: 'expect(a).toBe (false);',
+      errors: [{ messageId: 'preferToBeFalse' }],
+    },
+    {
       code: 'expect(false).toBeTruthy();',
       output: 'expect(false).toBe(true);',
       errors: [{ messageId: messageIdTrue, column: 15, line: 1 }],

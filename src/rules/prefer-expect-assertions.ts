@@ -3,17 +3,16 @@ import {
   type TSESLint,
   type TSESTree,
 } from '@typescript-eslint/utils'
-import {
-  createEslintRule,
-  getAccessorValue,
-  isFunction,
-  removeExtraArgumentsFixer,
-} from '../utils'
+import { createEslintRule, getAccessorValue, isFunction } from '../utils'
 import {
   ParsedExpectVitestFnCall,
   isTypeOfVitestFnCall,
   parseVitestFnCall,
 } from '../utils/parse-vitest-fn-call'
+import {
+  removeExtraArgumentsFixer,
+  replaceAccessorFixer,
+} from '../utils/fixer-utils'
 
 type Options = {
   onlyFunctionsWithAsyncKeyword?: boolean
@@ -57,7 +56,7 @@ const suggestRemovingExtraArguments = (
   from: number,
 ): TSESLint.ReportSuggestionArray<MessageIds>[0] => ({
   messageId: 'suggestRemovingExtraArguments',
-  fix: (fixer) => removeExtraArgumentsFixer(fixer, context, func, from),
+  fix: () => removeExtraArgumentsFixer(context, func, from),
 })
 
 export default createEslintRule<Options[], MessageIds>({
@@ -173,8 +172,8 @@ export default createEslintRule<Options[], MessageIds>({
             suggest: [
               {
                 messageId: 'suggestReplacingWithAssertions',
-                fix: (fixer) =>
-                  fixer.replaceText(expectFnCall.members[0], 'assertions'),
+                fix: () =>
+                  replaceAccessorFixer(expectFnCall.members[0], 'assertions'),
               },
             ],
           })

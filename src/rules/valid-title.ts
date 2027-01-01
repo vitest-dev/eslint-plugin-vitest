@@ -311,14 +311,13 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           context.report({
             messageId: 'accidentalSpace',
             node: argument,
-            fix: (fixer) => [
+            fix: (fixer) =>
               fixer.replaceTextRange(
                 argument.range,
                 quoteStringValue(argument)
                   .replace(/^([`'"]) +?/u, '$1')
                   .replace(/ +?([`'"])$/u, '$1'),
               ),
-            ],
           })
         }
 
@@ -329,12 +328,11 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           context.report({
             messageId: 'duplicatePrefix',
             node: argument,
-            fix: (fixer) => [
+            fix: (fixer) =>
               fixer.replaceTextRange(
                 argument.range,
                 quoteStringValue(argument).replace(/^([`'"]).+? /u, '$1'),
               ),
-            ],
           })
         }
 

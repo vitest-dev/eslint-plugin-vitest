@@ -1,13 +1,10 @@
-import { TSESLint, TSESTree } from '@typescript-eslint/utils'
 import {
   createEslintRule,
   findVitestModeProperty,
   getAccessorValue,
 } from '../utils'
-import {
-  KnownMemberExpressionProperty,
-  parseVitestFnCall,
-} from '../utils/parse-vitest-fn-call'
+import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
+import { removeAccessorFixer } from '../utils/fixer-utils'
 
 export type MessageIds = 'noFocusedTests'
 const RULE_NAME = 'no-focused-tests'
@@ -16,29 +13,6 @@ export type Options = [
     fixable: boolean
   }>,
 ]
-
-const isMemberAccessToken = (token: TSESTree.Token) =>
-  token.type === 'Punctuator' && ['.', '?.', '['].includes(token.value)
-
-/**
- * Removes the `.only`, `?.only` or `["only"]` access, keeping the object it
- * is accessed on.
- */
-const removeMemberAccess = (
-  fixer: TSESLint.RuleFixer,
-  sourceCode: Readonly<TSESLint.SourceCode>,
-  property: KnownMemberExpressionProperty,
-) => {
-  const memberExpression = property.parent
-  const accessToken = sourceCode.getTokenAfter(
-    memberExpression.object,
-    isMemberAccessToken,
-  )
-
-  if (!accessToken) return null
-
-  return fixer.removeRange([accessToken.range[0], memberExpression.range[1]])
-}
 
 export default createEslintRule<Options, MessageIds>({
   name: RULE_NAME,
@@ -95,8 +69,7 @@ export default createEslintRule<Options, MessageIds>({
             fix: (fixer) => {
               if (!fixable) return null
 
-              if (onlyNode)
-                return removeMemberAccess(fixer, context.sourceCode, onlyNode)
+              if (onlyNode) return removeAccessorFixer(context, onlyNode)
 
               if (onlyProperty)
                 return fixer.replaceText(onlyProperty.value, 'false')

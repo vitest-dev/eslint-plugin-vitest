@@ -31,6 +31,54 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: 'expect((a, b) > (c, d)).toBe(true);',
+      output: 'expect((a, b)).toBeGreaterThan((c, d));',
+      errors: [
+        {
+          messageId: 'useToBeComparison',
+          data: { preferredMatcher: 'toBeGreaterThan' },
+          column: 25,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: "expect(a > b)['toBe'](true);",
+      output: "expect(a)['toBeGreaterThan'](b);",
+      errors: [
+        {
+          messageId: 'useToBeComparison',
+          data: { preferredMatcher: 'toBeGreaterThan' },
+          column: 15,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'expect(a > b)["resolves"]["not"][\'toBe\'](false);',
+      output: 'expect(a)["resolves"][\'toBeGreaterThan\'](b);',
+      errors: [
+        {
+          messageId: 'useToBeComparison',
+          data: { preferredMatcher: 'toBeGreaterThan' },
+          column: 34,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'expect(a > b).toBe(true as boolean);',
+      output: 'expect(a).toBeGreaterThan(b);',
+      errors: [
+        {
+          messageId: 'useToBeComparison',
+          data: { preferredMatcher: 'toBeGreaterThan' },
+          column: 15,
+          line: 1,
+        },
+      ],
+    },
+    {
       code: 'expect(a > b).toBe(true)',
       output: 'expect(a).toBeGreaterThan(b)',
       errors: [

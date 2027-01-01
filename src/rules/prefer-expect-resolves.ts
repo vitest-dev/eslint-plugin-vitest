@@ -1,6 +1,7 @@
 import { AST_NODE_TYPES } from '@typescript-eslint/utils'
 import { createEslintRule } from '../utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
+import { replaceArgumentFixer } from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-expect-resolves'
 type MESSAGE_IDS = 'expectResolves'
@@ -37,21 +38,11 @@ export default createEslintRule<Options, MESSAGE_IDS>({
         context.report({
           node: awaitNode,
           messageId: 'expectResolves',
-          fix(fixer) {
-            const { argument } = awaitNode
-            const argumentText = context.sourceCode.getText(argument)
-
-            return [
-              fixer.insertTextBefore(parent, 'await '),
-              fixer.replaceText(
-                awaitNode,
-                argument.type === AST_NODE_TYPES.SequenceExpression
-                  ? `(${argumentText})`
-                  : argumentText,
-              ),
-              fixer.insertTextAfter(parent, '.resolves'),
-            ]
-          },
+          fix: (fixer) => [
+            fixer.insertTextBefore(parent, 'await '),
+            replaceArgumentFixer(context, awaitNode, awaitNode.argument),
+            fixer.insertTextAfter(parent, '.resolves'),
+          ],
         })
       }
     },

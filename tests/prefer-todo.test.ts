@@ -22,6 +22,26 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: 'test("foo", (() => {}));',
+      output: 'test.todo("foo");',
+      errors: [{ messageId: 'emptyTest' }],
+    },
+    {
+      code: 'test(("foo"), () => {});',
+      output: 'test.todo(("foo"));',
+      errors: [{ messageId: 'emptyTest' }],
+    },
+    {
+      code: 'test("foo", () => {},);',
+      output: 'test.todo("foo");',
+      errors: [{ messageId: 'emptyTest' }],
+    },
+    {
+      code: 'test("foo", () => {}, 1000);',
+      output: 'test.todo("foo");',
+      errors: [{ messageId: 'emptyTest' }],
+    },
+    {
       code: 'test("i need to write this test");',
       output: 'test.todo("i need to write this test");',
       errors: [{ messageId: 'unimplementedTest' }],

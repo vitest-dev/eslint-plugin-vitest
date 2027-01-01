@@ -6,6 +6,10 @@ import {
 } from '../utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
 import { EqualityMatcher } from '../utils/types'
+import {
+  replaceAccessorFixer,
+  replaceArgumentFixer,
+} from '../utils/fixer-utils'
 
 export type MESSAGE_IDS = 'preferToHaveLength'
 const RULE_NAME = 'prefer-to-have-length'
@@ -52,19 +56,11 @@ export default createEslintRule<Options, MESSAGE_IDS>({
         context.report({
           node: matcher,
           messageId: 'preferToHaveLength',
-          fix(fixer) {
-            return [
-              fixer.removeRange([
-                argument.property.range[0] - 1,
-                argument.range[1],
-              ]),
-
-              fixer.replaceTextRange(
-                [matcher.parent.object.range[1], matcher.parent.range[1]],
-                '.toHaveLength',
-              ),
-            ]
-          },
+          fix: () => [
+            // remove the "length" property accessor
+            replaceArgumentFixer(context, argument, argument.object),
+            replaceAccessorFixer(matcher, 'toHaveLength'),
+          ],
         })
       },
     }

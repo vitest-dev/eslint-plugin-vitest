@@ -50,6 +50,21 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: 'expect(x).toHaveBeenCalledOnce();\nexpect(x).toHaveBeenCalledWith((a, b));\n',
+      output: 'expect(x).toHaveBeenCalledExactlyOnceWith((a, b));\n',
+      errors: [{ messageId: 'preferCalledExactlyOnceWith' }],
+    },
+    {
+      code: "expect(x)['toHaveBeenCalledOnce']();\nexpect(x).toHaveBeenCalledWith(a);\n",
+      output: "expect(x)['toHaveBeenCalledExactlyOnceWith'](a);\n",
+      errors: [{ messageId: 'preferCalledExactlyOnceWith' }],
+    },
+    {
+      code: '(expect(x).toHaveBeenCalledOnce());\nexpect(x).toHaveBeenCalledWith(a);\n',
+      output: '(expect(x).toHaveBeenCalledExactlyOnceWith(a));\n',
+      errors: [{ messageId: 'preferCalledExactlyOnceWith' }],
+    },
+    {
       code: `
       expect(x).toHaveBeenCalledOnce();
       expect(x).toHaveBeenCalledWith('hoge');

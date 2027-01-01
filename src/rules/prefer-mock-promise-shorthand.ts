@@ -8,6 +8,10 @@ import {
   isFunction,
   isSupportedAccessor,
 } from '../utils'
+import {
+  replaceAccessorFixer,
+  replaceArgumentFixer,
+} from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-mock-promise-shorthand'
 type MESSAGE_IDS = 'useMockShorthand'
@@ -65,18 +69,17 @@ export default createEslintRule<Options, MESSAGE_IDS>({
         messageId: 'useMockShorthand',
         data: { replacement },
         fix(fixer) {
-          const { sourceCode } = context
-
           if (innerArgNode.arguments.length > 1) return null
 
           return [
-            fixer.replaceText(property, replacement),
-            fixer.replaceText(
-              outerArgNode,
-              innerArgNode.arguments.length === 1
-                ? sourceCode.getText(innerArgNode.arguments[0])
-                : 'undefined',
-            ),
+            replaceAccessorFixer(property, replacement),
+            innerArgNode.arguments.length === 1
+              ? replaceArgumentFixer(
+                  context,
+                  outerArgNode,
+                  innerArgNode.arguments[0],
+                )
+              : fixer.replaceText(outerArgNode, 'undefined'),
           ]
         },
       })

@@ -1,6 +1,7 @@
 import { AST_NODE_TYPES, TSESTree } from '@typescript-eslint/utils'
 import { createEslintRule } from '../utils'
 import { followTypeAssertionChain } from '../utils/ast-utils'
+import { getArgumentText } from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-vi-mocked'
 type MESSAGE_IDS = 'useViMocked'
@@ -35,16 +36,15 @@ export default createEslintRule<Options, MESSAGE_IDS>({
 
       if (!mockTypes.includes(typeName.name)) return
 
-      const fnName = context.sourceCode.text.slice(
-        ...followTypeAssertionChain(node.expression).range,
+      const fnName = getArgumentText(
+        context,
+        followTypeAssertionChain(node.expression),
       )
 
       context.report({
         node,
         messageId: 'useViMocked',
-        fix(fixer) {
-          return fixer.replaceText(node, `vi.mocked(${fnName})`)
-        },
+        fix: (fixer) => fixer.replaceText(node, `vi.mocked(${fnName})`),
       })
     }
 

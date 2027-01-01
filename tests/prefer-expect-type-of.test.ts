@@ -19,6 +19,46 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: 'expect(typeof (a, b)).toBe("string")',
+      output: 'expect((a, b)).toBeTypeOf("string")',
+      errors: [
+        {
+          messageId: 'preferExpectTypeOf',
+          data: { value: 'a, b', type: '"string"' },
+        },
+      ],
+    },
+    {
+      code: "expect(typeof a)['not']['toBe'](\"string\")",
+      output: "expect(a)['not']['toBeTypeOf'](\"string\")",
+      errors: [
+        {
+          messageId: 'preferExpectTypeOf',
+          data: { value: 'a', type: '"string"' },
+        },
+      ],
+    },
+    {
+      code: 'expect(typeof a, "message").toBe("string")',
+      output: 'expect(a, "message").toBeTypeOf("string")',
+      errors: [
+        {
+          messageId: 'preferExpectTypeOf',
+          data: { value: 'a', type: '"string"' },
+        },
+      ],
+    },
+    {
+      code: 'expect(typeof a).resolves.toBe("string").then(b)',
+      output: 'expect(a).resolves.toBeTypeOf("string").then(b)',
+      errors: [
+        {
+          messageId: 'preferExpectTypeOf',
+          data: { value: 'a', type: '"string"' },
+        },
+      ],
+    },
+    {
       code: 'expect(typeof 12).toBe("number")',
       output: 'expect(12).toBeTypeOf("number")',
       errors: [

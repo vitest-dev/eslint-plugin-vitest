@@ -1,9 +1,6 @@
-import {
-  createEslintRule,
-  getAccessorValue,
-  replaceAccessorFixer,
-} from '../utils'
+import { createEslintRule, getAccessorValue } from '../utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
+import { replaceAccessorFixer } from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-called-with'
 type MESSAGE_IDS = 'preferCalledWith'
@@ -56,9 +53,7 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           data: { matcherName: preferredMatcher },
           messageId: 'preferCalledWith',
           node: matcher,
-          fix: (fixer) => [
-            replaceAccessorFixer(fixer, matcher, preferredMatcher),
-          ],
+          fix: () => replaceAccessorFixer(matcher, preferredMatcher),
         })
       },
     }

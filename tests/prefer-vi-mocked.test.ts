@@ -20,6 +20,11 @@ const mockFn = vi.fn();
   ],
   invalid: [
     {
+      code: '((a, b) as Mock).mockReturnValue(1);',
+      output: '(vi.mocked((a, b))).mockReturnValue(1);',
+      errors: [{ messageId: 'useViMocked', column: 2, line: 1 }],
+    },
+    {
       code: '(foo as Mock).mockReturnValue(1);',
       output: '(vi.mocked(foo)).mockReturnValue(1);',
       errors: [{ messageId: 'useViMocked' }],

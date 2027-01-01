@@ -1,5 +1,9 @@
 import { createEslintRule, getAccessorValue } from '../utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
+import {
+  replaceAccessorFixer,
+  replaceMatcherArgumentsFixer,
+} from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-called-times'
 type MESSAGE_IDS = 'preferCalledTimes'
@@ -37,15 +41,9 @@ export default createEslintRule<Options, MESSAGE_IDS>({
             data: { replacedMatcherName },
             messageId: 'preferCalledTimes',
             node: matcher,
-            fix: (fixer) => [
-              fixer.replaceText(matcher, replacedMatcherName),
-              fixer.insertTextAfterRange(
-                [
-                  vitestFnCall.matcher.range[0],
-                  vitestFnCall.matcher.range[1] + 1,
-                ],
-                '1',
-              ),
+            fix: () => [
+              replaceAccessorFixer(matcher, replacedMatcherName),
+              replaceMatcherArgumentsFixer(context, vitestFnCall, '1'),
             ],
           })
         }

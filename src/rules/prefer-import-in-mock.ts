@@ -1,6 +1,7 @@
 import { AST_NODE_TYPES } from '@typescript-eslint/utils'
 import { createEslintRule } from '../utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
+import { getArgumentText } from '../utils/fixer-utils'
 
 const RULE_NAME = 'prefer-import-in-mock'
 
@@ -72,7 +73,10 @@ export default createEslintRule<Options, MESSAGE_ID>({
             fix(fixer) {
               if (!fixable) return null
 
-              return fixer.replaceText(pathArg, `import('${pathArg.value}')`)
+              return fixer.replaceText(
+                pathArg,
+                `import(${getArgumentText(context, pathArg)})`,
+              )
             },
           })
         }

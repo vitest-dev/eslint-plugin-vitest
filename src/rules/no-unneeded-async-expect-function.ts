@@ -2,6 +2,7 @@ import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils'
 import { parseVitestFnCall } from '../utils/parse-vitest-fn-call'
 import { createEslintRule, getAccessorValue, isFunction } from '../utils'
 import { ModifierName } from '../utils/types'
+import { replaceArgumentFixer } from '../utils/fixer-utils'
 
 const RULE_NAME = 'no-unneeded-async-expect-function'
 
@@ -98,16 +99,8 @@ export default createEslintRule({
         context.report({
           node: awaitNode,
           messageId: 'noAsyncWrapperForExpectedPromise',
-          fix(fixer) {
-            const { sourceCode } = context
-
-            return [
-              fixer.replaceTextRange(
-                awaitNode.range,
-                sourceCode.getText(innerAsyncFuncCall),
-              ),
-            ]
-          },
+          fix: () =>
+            replaceArgumentFixer(context, awaitNode, innerAsyncFuncCall),
         })
       },
     }

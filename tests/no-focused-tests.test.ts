@@ -18,6 +18,45 @@ ruleTester.run(rule.name, rule, {
   ],
   invalid: [
     {
+      code: 'it. only("test", () => {});',
+      output: 'it("test", () => {});',
+      errors: [
+        {
+          column: 5,
+          endColumn: 9,
+          endLine: 1,
+          line: 1,
+          messageId: 'noFocusedTests',
+        },
+      ],
+    },
+    {
+      code: 'it[ "only" ]("test", () => {});',
+      output: 'it("test", () => {});',
+      errors: [
+        {
+          column: 5,
+          endColumn: 11,
+          endLine: 1,
+          line: 1,
+          messageId: 'noFocusedTests',
+        },
+      ],
+    },
+    {
+      code: 'it?.["only"]("test", () => {});',
+      output: 'it("test", () => {});',
+      errors: [
+        {
+          column: 6,
+          endColumn: 12,
+          endLine: 1,
+          line: 1,
+          messageId: 'noFocusedTests',
+        },
+      ],
+    },
+    {
       options: [
         {
           fixable: false,
