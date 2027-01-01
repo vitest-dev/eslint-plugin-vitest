@@ -8,6 +8,7 @@ ruleTester.run(rule.name, rule, {
     'window.fetch = vi.fn',
     'Date.now = fn()',
     'obj.mock = vi.something()',
+    'class A extends B { mock() { super.fetch = vi.fn(); } }',
     'const mock = vi.fn()',
     'mock = vi.fn()',
     'const mockObj = { mock: vi.fn() }',

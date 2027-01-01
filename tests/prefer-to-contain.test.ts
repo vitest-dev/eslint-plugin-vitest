@@ -7,6 +7,7 @@ ruleTester.run(rule.name, rule, {
     'expect.hasAssertions()',
     'expect.assertions(1)',
     'expect().toBe(false);',
+    'class A extends B { check() { expect(super.includes(b)).toBe(true); } }',
     'expect(a).toContain(b);',
     "expect(a.name).toBe('b');",
     'expect(a).toBe(true);',

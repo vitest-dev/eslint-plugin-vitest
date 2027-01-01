@@ -45,6 +45,8 @@ export default createEslintRule<Options, MESSAGE_IDS>({
             getAccessorValue(matcher),
           ) ||
           argument?.type !== AST_NODE_TYPES.MemberExpression ||
+          // "super" cannot be used as a value on its own
+          argument.object.type === AST_NODE_TYPES.Super ||
           !isSupportedAccessor(argument.property, 'length')
         )
           return

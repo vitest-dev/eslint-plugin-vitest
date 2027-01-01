@@ -74,7 +74,9 @@ export default createEslintRule<Options, MESSAGE_IDS>({
             getAccessorValue(matcher),
           ) ||
           !isBooleanLiteral(matcherArg) ||
-          !isFixableIncludesCallExpression(includesCall)
+          !isFixableIncludesCallExpression(includesCall) ||
+          // "super" cannot be used as a value on its own
+          includesCall.callee.object.type === AST_NODE_TYPES.Super
         )
           return
 

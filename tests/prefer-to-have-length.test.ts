@@ -17,6 +17,7 @@ ruleTester.run(rule.name, rule, {
     "expect(user.getUserName(5)).rejects.toEqual('Paul')",
     'expect(a);',
     'expect().toBe();',
+    'class A extends B { check() { expect(super.length).toBe(1); } }',
   ],
   invalid: [
     {

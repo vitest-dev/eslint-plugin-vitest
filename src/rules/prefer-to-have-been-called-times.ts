@@ -51,7 +51,9 @@ export default createEslintRule({
 
         if (
           object.type !== AST_NODE_TYPES.MemberExpression ||
-          !isSupportedAccessor(object.property, 'mock')
+          !isSupportedAccessor(object.property, 'mock') ||
+          // "super" cannot be used as a value on its own
+          object.object.type === AST_NODE_TYPES.Super
         ) {
           return
         }
