@@ -1,5 +1,6 @@
 import { TSESTree } from '@typescript-eslint/utils'
 import { createEslintRule } from '../utils'
+import { isTypeOfVitestFnCall } from '../utils/parse-vitest-fn-call'
 
 const RULE_NAME = 'max-nested-describe'
 export type MESSAGE_ID = 'maxNestedDescribe'
@@ -47,11 +48,7 @@ export default createEslintRule<Options, MESSAGE_ID>({
       node: TSESTree.FunctionExpression | TSESTree.ArrowFunctionExpression,
     ) {
       if (node.parent?.type !== 'CallExpression') return
-      if (
-        node.parent.callee.type !== 'Identifier' ||
-        node.parent.callee.name !== 'describe'
-      )
-        return
+      if (!isTypeOfVitestFnCall(node.parent, context, ['describe'])) return
 
       stack.push(0)
 
@@ -66,11 +63,7 @@ export default createEslintRule<Options, MESSAGE_ID>({
       node: TSESTree.FunctionExpression | TSESTree.ArrowFunctionExpression,
     ) {
       if (node.parent?.type !== 'CallExpression') return
-      if (
-        node.parent.callee.type !== 'Identifier' ||
-        node.parent.callee.name !== 'describe'
-      )
-        return
+      if (!isTypeOfVitestFnCall(node.parent, context, ['describe'])) return
 
       stack.pop()
     }
