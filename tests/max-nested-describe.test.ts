@@ -64,9 +64,72 @@ const invalid = [
 ]
 
 ruleTester.run(rule.name, rule, {
-  valid,
-  invalid: invalid.map((i) => ({
-    code: i,
-    errors: [{ messageId: 'maxNestedDescribe' }],
-  })),
+  valid: [
+    ...valid,
+    {
+      name: 'sibling describes with modifiers',
+      code: `
+        describe.skip('a', () => {});
+        describe.each([1, 2])('b %i', () => {});
+        describe('c', () => {});
+      `,
+      options: [{ max: 1 }],
+    },
+  ],
+  invalid: [
+    ...invalid.map((i) => ({
+      code: i,
+      errors: [{ messageId: 'maxNestedDescribe' as const }],
+    })),
+    {
+      name: 'describe with a modifier inside describe',
+      code: `
+        describe('outer', () => {
+          describe.only('inner', () => {});
+        });
+      `,
+      options: [{ max: 1 }],
+      errors: [{ messageId: 'maxNestedDescribe', line: 3 }],
+    },
+    {
+      name: 'describe inside describe with a modifier',
+      code: `
+        describe.concurrent('outer', () => {
+          describe('inner', () => {});
+        });
+      `,
+      options: [{ max: 1 }],
+      errors: [{ messageId: 'maxNestedDescribe', line: 3 }],
+    },
+    {
+      name: 'describe.each, describe.for and describe.skipIf',
+      code: `
+        describe('outer', () => {
+          describe.each([1, 2])('each %i', () => {});
+          describe.each\`a\${1}\`('each $a', () => {});
+          describe.for([1, 2])('for %i', () => {});
+          describe.skipIf(isCI)('skipIf', () => {});
+        });
+      `,
+      options: [{ max: 1 }],
+      errors: [
+        { messageId: 'maxNestedDescribe', line: 3 },
+        { messageId: 'maxNestedDescribe', line: 4 },
+        { messageId: 'maxNestedDescribe', line: 5 },
+        { messageId: 'maxNestedDescribe', line: 6 },
+      ],
+    },
+    {
+      name: 'aliased describe import',
+      code: `
+        import { describe as context } from 'vitest';
+
+        context('outer', () => {
+          context('inner', () => {});
+        });
+      `,
+      options: [{ max: 1 }],
+      errors: [{ messageId: 'maxNestedDescribe', line: 5 }],
+    },
+  ],
 })
