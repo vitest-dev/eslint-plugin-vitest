@@ -48,7 +48,7 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           messageId: 'usePreferredName',
           node: node.callee,
           data: { preferredNodeName },
-          fix: (fixer) => [fixer.replaceText(funcNode, preferredNodeName)],
+          fix: (fixer) => fixer.replaceText(funcNode, preferredNodeName),
         })
       },
     }

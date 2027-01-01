@@ -99,16 +99,8 @@ export default createEslintRule({
         context.report({
           node: awaitNode,
           messageId: 'noAsyncWrapperForExpectedPromise',
-          fix(fixer) {
-            return [
-              replaceArgumentFixer(
-                fixer,
-                context,
-                awaitNode,
-                innerAsyncFuncCall,
-              ),
-            ]
-          },
+          fix: () =>
+            replaceArgumentFixer(context, awaitNode, innerAsyncFuncCall),
         })
       },
     }

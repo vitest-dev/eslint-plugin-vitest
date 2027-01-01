@@ -59,18 +59,16 @@ export const removeNodeFromArray = (
  * bracket-based property accessors.
  */
 export const replaceAccessorFixer = (
-  fixer: TSESLint.RuleFixer,
   node: AccessorNode,
   text: string,
-) => {
-  return fixer.replaceText(
-    node,
+): TSESLint.RuleFix => ({
+  range: node.range,
+  text:
     // brackets always need a string, even if they currently hold an identifier
     node.parent.type === AST_NODE_TYPES.MemberExpression && node.parent.computed
       ? `'${text}'`
       : text,
-  )
-}
+})
 
 /**
  * Gets the source of the given `node` for use as an argument, wrapping it in
@@ -90,12 +88,13 @@ export const getArgumentText = (
  * wrapping it in parentheses if it would otherwise be parsed as multiple arguments.
  */
 export const replaceArgumentFixer = (
-  fixer: TSESLint.RuleFixer,
   context: TSESLint.RuleContext<string, readonly unknown[]>,
   argument: TSESTree.Node,
   replacement: TSESTree.Node,
-): TSESLint.RuleFix =>
-  fixer.replaceText(argument, getArgumentText(context, replacement))
+): TSESLint.RuleFix => ({
+  range: argument.range,
+  text: getArgumentText(context, replacement),
+})
 
 /**
  * Gets the token that starts the access of the given `property`, being either
@@ -116,21 +115,18 @@ const getAccessToken = (
  * it is dot-based, bracket-based, or optional.
  */
 export const removeAccessorFixer = (
-  fixer: TSESLint.RuleFixer,
   context: TSESLint.RuleContext<string, readonly unknown[]>,
   property: KnownMemberExpressionProperty,
-): TSESLint.RuleFix =>
-  fixer.removeRange([
-    getAccessToken(context, property).range[0],
-    property.parent.range[1],
-  ])
+): TSESLint.RuleFix => ({
+  range: [getAccessToken(context, property).range[0], property.parent.range[1]],
+  text: '',
+})
 
 /**
  * Adds or removes the `not` modifier so that the given `expect` call is negated
  * only if `negated` is `true`, without changing the rest of the chain.
  */
 export const updateNotModifierFixer = (
-  fixer: TSESLint.RuleFixer,
   context: TSESLint.RuleContext<string, readonly unknown[]>,
   expectFnCall: ParsedExpectVitestFnCall,
   negated: boolean,
@@ -144,15 +140,12 @@ export const updateNotModifierFixer = (
   }
 
   if (notModifier) {
-    return [removeAccessorFixer(fixer, context, notModifier)]
+    return [removeAccessorFixer(context, notModifier)]
   }
 
-  return [
-    fixer.insertTextBefore(
-      getAccessToken(context, expectFnCall.matcher),
-      '.not',
-    ),
-  ]
+  const [start] = getAccessToken(context, expectFnCall.matcher).range
+
+  return [{ range: [start, start], text: '.not' }]
 }
 
 /**
@@ -164,7 +157,6 @@ export const updateNotModifierFixer = (
  * a syntax error in calls before ES2017.
  */
 export const removeExtraArgumentsFixer = (
-  fixer: TSESLint.RuleFixer,
   context: TSESLint.RuleContext<string, readonly unknown[]>,
   func: TSESTree.CallExpression,
   from: number,
@@ -174,8 +166,8 @@ export const removeExtraArgumentsFixer = (
     (token) => token.value === '(' || token.value === ',',
   )!
 
-  return fixer.replaceTextRange(
-    [separator.range[0], func.range[1]],
-    from === 0 ? '()' : ')',
-  )
+  return {
+    range: [separator.range[0], func.range[1]],
+    text: from === 0 ? '()' : ')',
+  }
 }

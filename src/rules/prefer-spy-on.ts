@@ -94,13 +94,11 @@ export default createEslintRule<Options, MESSAGE_IDS>({
                 ? `'${left.property.name}'`
                 : getArgumentText(context, left.property)
 
-            return [
-              // the start of the assignment includes any parentheses around the left side
-              fixer.replaceTextRange(
-                [node.range[0], vitestFnCall.range[1]],
-                `vi.spyOn(${object}, ${property})${getAutoFixMockImplementation(vitestFnCall, context)}`,
-              ),
-            ]
+            // the start of the assignment includes any parentheses around the left side
+            return fixer.replaceTextRange(
+              [node.range[0], vitestFnCall.range[1]],
+              `vi.spyOn(${object}, ${property})${getAutoFixMockImplementation(vitestFnCall, context)}`,
+            )
           },
         })
       },

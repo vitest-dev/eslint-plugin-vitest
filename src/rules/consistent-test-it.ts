@@ -19,12 +19,11 @@ const buildFixer =
     nodeName: string,
     preferredTestKeyword: TestCaseName.test | TestCaseName.it,
   ) =>
-  (fixer: TSESLint.RuleFixer) => [
+  (fixer: TSESLint.RuleFixer) =>
     fixer.replaceText(
       callee.type === AST_NODE_TYPES.MemberExpression ? callee.object : callee,
       getPreferredNodeName(nodeName, preferredTestKeyword),
-    ),
-  ]
+    )
 
 function getPreferredNodeName(
   nodeName: string,

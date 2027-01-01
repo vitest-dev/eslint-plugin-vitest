@@ -69,7 +69,7 @@ export default createEslintRule<Options, MessageIds>({
             fix: (fixer) => {
               if (!fixable) return null
 
-              if (onlyNode) return removeAccessorFixer(fixer, context, onlyNode)
+              if (onlyNode) return removeAccessorFixer(context, onlyNode)
 
               if (onlyProperty)
                 return fixer.replaceText(onlyProperty.value, 'false')

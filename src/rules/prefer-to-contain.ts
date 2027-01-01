@@ -86,35 +86,28 @@ export default createEslintRule<Options, MESSAGE_IDS>({
         )
 
         context.report({
-          fix(fixer) {
-            // we need to negate the expectation if the current expected
-            // value is itself negated by the "not" modifier
-            const addNotModifier = matcherArg.value === hasNot
-
-            return [
-              // remove the "includes" call entirely
-              replaceArgumentFixer(
-                fixer,
-                context,
-                includesCall,
-                includesCall.callee.object,
-              ),
-              ...updateNotModifierFixer(
-                fixer,
-                context,
-                vitestFnCall,
-                addNotModifier,
-              ),
-              replaceAccessorFixer(fixer, matcher, 'toContain'),
-              // replace the matcher argument with the value from the "includes"
-              replaceArgumentFixer(
-                fixer,
-                context,
-                vitestFnCall.args[0],
-                includesCall.arguments[0],
-              ),
-            ]
-          },
+          fix: () => [
+            // remove the "includes" call entirely
+            replaceArgumentFixer(
+              context,
+              includesCall,
+              includesCall.callee.object,
+            ),
+            ...updateNotModifierFixer(
+              context,
+              vitestFnCall,
+              // we need to negate the expectation if the current expected
+              // value is itself negated by the "not" modifier
+              matcherArg.value === hasNot,
+            ),
+            replaceAccessorFixer(matcher, 'toContain'),
+            // replace the matcher argument with the value from the "includes"
+            replaceArgumentFixer(
+              context,
+              vitestFnCall.args[0],
+              includesCall.arguments[0],
+            ),
+          ],
           messageId: 'useToContain',
           node: matcher,
         })

@@ -56,13 +56,11 @@ export default createEslintRule<Options, MESSAGE_IDS>({
         context.report({
           node: matcher,
           messageId: 'preferToHaveLength',
-          fix(fixer) {
-            return [
-              // remove the "length" property accessor
-              replaceArgumentFixer(fixer, context, argument, argument.object),
-              replaceAccessorFixer(fixer, matcher, 'toHaveLength'),
-            ]
-          },
+          fix: () => [
+            // remove the "length" property accessor
+            replaceArgumentFixer(context, argument, argument.object),
+            replaceAccessorFixer(matcher, 'toHaveLength'),
+          ],
         })
       },
     }

@@ -53,9 +53,7 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           data: { matcherName: preferredMatcher },
           messageId: 'preferCalledWith',
           node: matcher,
-          fix: (fixer) => [
-            replaceAccessorFixer(fixer, matcher, preferredMatcher),
-          ],
+          fix: () => replaceAccessorFixer(matcher, preferredMatcher),
         })
       },
     }

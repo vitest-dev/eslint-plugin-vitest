@@ -38,18 +38,11 @@ export default createEslintRule<Options, MESSAGE_IDS>({
         context.report({
           node: awaitNode,
           messageId: 'expectResolves',
-          fix(fixer) {
-            return [
-              fixer.insertTextBefore(parent, 'await '),
-              replaceArgumentFixer(
-                fixer,
-                context,
-                awaitNode,
-                awaitNode.argument,
-              ),
-              fixer.insertTextAfter(parent, '.resolves'),
-            ]
-          },
+          fix: (fixer) => [
+            fixer.insertTextBefore(parent, 'await '),
+            replaceArgumentFixer(context, awaitNode, awaitNode.argument),
+            fixer.insertTextAfter(parent, '.resolves'),
+          ],
         })
       }
     },

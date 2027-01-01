@@ -38,13 +38,8 @@ export default createEslintRule<Options, MESSAGE_IDS>({
             suggest: [
               {
                 messageId: 'suggestReplaceWithStrictEqual',
-                fix: (fixer) => [
-                  replaceAccessorFixer(
-                    fixer,
-                    matcher,
-                    EqualityMatcher.toStrictEqual,
-                  ),
-                ],
+                fix: () =>
+                  replaceAccessorFixer(matcher, EqualityMatcher.toStrictEqual),
               },
             ],
           })

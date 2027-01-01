@@ -40,7 +40,7 @@ function createTodoFixer(
   fixer: TSESLint.RuleFixer,
 ) {
   if (vitestFnCall.members.length)
-    return replaceAccessorFixer(fixer, vitestFnCall.members[0], 'todo')
+    return replaceAccessorFixer(vitestFnCall.members[0], 'todo')
 
   return fixer.replaceText(
     vitestFnCall.head.node,

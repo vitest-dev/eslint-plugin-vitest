@@ -44,9 +44,7 @@ export default createEslintRule<Options, MESSAGE_IDS>({
       context.report({
         node,
         messageId: 'useViMocked',
-        fix(fixer) {
-          return fixer.replaceText(node, `vi.mocked(${fnName})`)
-        },
+        fix: (fixer) => fixer.replaceText(node, `vi.mocked(${fnName})`),
       })
     }
 

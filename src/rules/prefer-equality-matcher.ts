@@ -1,4 +1,4 @@
-import { TSESLint, AST_NODE_TYPES } from '@typescript-eslint/utils'
+import { AST_NODE_TYPES } from '@typescript-eslint/utils'
 import { createEslintRule, getAccessorValue } from '../utils'
 import {
   getFirstMatcherArg,
@@ -71,36 +71,28 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           (comparison.operator === '!==' ? !matcherValue : matcherValue) ===
           hasNot
 
-        const buildFixer =
-          (equalityMatcher: string): TSESLint.ReportFixFunction =>
-          (fixer) => {
-            return [
-              // replace the comparison argument with the left-hand side of the comparison
-              replaceArgumentFixer(fixer, context, comparison, comparison.left),
-              ...updateNotModifierFixer(
-                fixer,
-                context,
-                vitestFnCall,
-                addNotModifier,
-              ),
-              replaceAccessorFixer(fixer, matcher, equalityMatcher),
-              // replace the matcher argument with the right-hand side of the comparison
-              replaceArgumentFixer(
-                fixer,
-                context,
-                vitestFnCall.args[0],
-                comparison.right,
-              ),
-            ]
-          }
-
         context.report({
           messageId: 'useEqualityMatcher',
           suggest: ['toBe', 'toEqual', 'toStrictEqual'].map(
             (equalityMatcher) => ({
               messageId: 'suggestEqualityMatcher',
               data: { equalityMatcher },
-              fix: buildFixer(equalityMatcher),
+              fix: () => [
+                // replace the comparison argument with the left-hand side of the comparison
+                replaceArgumentFixer(context, comparison, comparison.left),
+                ...updateNotModifierFixer(
+                  context,
+                  vitestFnCall,
+                  addNotModifier,
+                ),
+                replaceAccessorFixer(matcher, equalityMatcher),
+                // replace the matcher argument with the right-hand side of the comparison
+                replaceArgumentFixer(
+                  context,
+                  vitestFnCall.args[0],
+                  comparison.right,
+                ),
+              ],
             }),
           ),
           node: matcher,

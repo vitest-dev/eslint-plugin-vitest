@@ -72,10 +72,9 @@ export default createEslintRule<Options, MESSAGE_IDS>({
           if (innerArgNode.arguments.length > 1) return null
 
           return [
-            replaceAccessorFixer(fixer, property, replacement),
+            replaceAccessorFixer(property, replacement),
             innerArgNode.arguments.length === 1
               ? replaceArgumentFixer(
-                  fixer,
                   context,
                   outerArgNode,
                   innerArgNode.arguments[0],

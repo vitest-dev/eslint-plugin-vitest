@@ -142,22 +142,19 @@ export default createEslintRule<Options, MESSAGE_IDS>({
         if (!preferredMatcher || isComparingNonNumericTypes(comparison)) return
 
         context.report({
-          fix(fixer) {
-            return [
-              // replace the comparison argument with the left-hand side of the comparison
-              replaceArgumentFixer(fixer, context, comparison, comparison.left),
-              // the preferred matcher already accounts for any negation
-              ...updateNotModifierFixer(fixer, context, vitestFnCall, false),
-              replaceAccessorFixer(fixer, matcher, preferredMatcher),
-              // replace the matcher argument with the right-hand side of the comparison
-              replaceArgumentFixer(
-                fixer,
-                context,
-                vitestFnCall.args[0],
-                comparison.right,
-              ),
-            ]
-          },
+          fix: () => [
+            // replace the comparison argument with the left-hand side of the comparison
+            replaceArgumentFixer(context, comparison, comparison.left),
+            // the preferred matcher already accounts for any negation
+            ...updateNotModifierFixer(context, vitestFnCall, false),
+            replaceAccessorFixer(matcher, preferredMatcher),
+            // replace the matcher argument with the right-hand side of the comparison
+            replaceArgumentFixer(
+              context,
+              vitestFnCall.args[0],
+              comparison.right,
+            ),
+          ],
           messageId: 'useToBeComparison',
           data: { preferredMatcher },
           node: matcher,

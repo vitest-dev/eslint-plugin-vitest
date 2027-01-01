@@ -54,7 +54,7 @@ export default createEslintRule<Options, MESSAGE_ID>({
             messageId: 'noAliasMethods',
             data: { alias, canonical },
             node: matcher,
-            fix: (fixer) => [replaceAccessorFixer(fixer, matcher, canonical)],
+            fix: () => replaceAccessorFixer(matcher, canonical),
           })
         }
       },
