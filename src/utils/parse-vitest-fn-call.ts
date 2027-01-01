@@ -36,6 +36,12 @@ interface ImportDetails {
   imported: string
 }
 
+/** A variable holding the result of `.extend()` on a global such as `test` */
+interface ExtendedGlobalDetails {
+  global: string
+  local: string
+}
+
 export interface ResolvedVitestFnWithNode extends ResolvedVitestFn {
   node: AccessorNode
 }
@@ -590,6 +596,16 @@ const resolveVitestFn = (
       type: 'testContext',
     }
 
+  if (maybeImport && 'global' in maybeImport) {
+    const original =
+      resolvePossibleAliasedGlobal(maybeImport.global, context) ??
+      maybeImport.global
+
+    if (!Object.hasOwn(TestCaseName, original)) return null
+
+    return { original, local: maybeImport.local, type: 'global' }
+  }
+
   if (maybeImport) {
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-expect-error
@@ -647,7 +663,7 @@ const isAncestorTestCaseCall = ({ parent }: TSESTree.Node) => {
 export const resolveScope = (
   scope: TSESLint.Scope.Scope,
   identifier: string,
-): ImportDetails | 'local' | 'testContext' | null => {
+): ImportDetails | ExtendedGlobalDetails | 'local' | 'testContext' | null => {
   let currentScope: TSESLint.Scope.Scope | null = scope
 
   while (currentScope !== null) {
@@ -686,10 +702,13 @@ export const resolveScope = (
         if (rootName && rootName !== identifier) {
           const resolved = resolveScope(currentScope, rootName)
 
+          // not declared in this file, so it can only be a global
+          if (resolved === null) return { global: rootName, local: identifier }
+
           if (
-            resolved &&
             typeof resolved === 'object' &&
-            Object.hasOwn(TestCaseName, resolved.imported)
+            ('global' in resolved ||
+              Object.hasOwn(TestCaseName, resolved.imported))
           ) {
             return {
               ...resolved,
