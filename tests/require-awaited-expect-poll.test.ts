@@ -49,6 +49,27 @@ ruleTester.run(rule.name, rule, {
     },
 
     {
+      name: 'implicitly returned expect.poll',
+      code: `
+        test('should pass', () => expect.poll(() => element).toBeInTheDocument());
+      `,
+    },
+
+    {
+      name: 'implicitly returned expect.element',
+      code: `
+        test('should pass', () => expect.element(element).not.toBeInTheDocument());
+      `,
+    },
+
+    {
+      name: 'implicitly returned from SequenceExpression',
+      code: `
+        test('should pass', () => (sideEffect(), expect.poll(() => element).toBeInTheDocument()));
+      `,
+    },
+
+    {
       name: 'expect without method',
       code: `
         test('should pass', () => {
@@ -218,6 +239,14 @@ ruleTester.run(rule.name, rule, {
           endColumn: 30,
         },
       ],
+    },
+
+    {
+      name: 'expect.poll discarded in an implicitly returned SequenceExpression',
+      code: `
+        test('should fail', () => (expect.poll(() => element).toBeInTheDocument(), sideEffect()));
+      `,
+      errors: [{ messageId: 'notAwaited', data: { method: 'expect.poll' } }],
     },
   ],
 })
