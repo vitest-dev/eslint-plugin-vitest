@@ -50,7 +50,10 @@ export default createEslintRule<Options, MESSAGE_ID>({
 
         const isHandled =
           topMostNode.parent?.type === AST_NODE_TYPES.AwaitExpression ||
-          topMostNode.parent?.type === AST_NODE_TYPES.ReturnStatement
+          topMostNode.parent?.type === AST_NODE_TYPES.ReturnStatement ||
+          (topMostNode.parent?.type ===
+            AST_NODE_TYPES.ArrowFunctionExpression &&
+            topMostNode.parent.body === topMostNode)
 
         if (isHandled) {
           return
