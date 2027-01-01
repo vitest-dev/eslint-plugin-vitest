@@ -8,6 +8,23 @@ ruleTester.run(rule.name, rule, {
     'afterEach(() => {})',
     'afterAll(() => {})',
     'describe(() => {})',
+    `
+      beforeAll(() => {});
+      aroundEach(async (runTest) => { await runTest(); });
+      beforeEach(() => {});
+     `,
+    `
+      aroundAll(async (runSuite) => { await runSuite(); });
+      beforeAll(() => {});
+      aroundEach(async (runTest) => { await runTest(); });
+      beforeEach(() => {});
+      afterEach(() => {});
+      afterAll(() => {});
+     `,
+    `
+      beforeEach(() => {});
+      test.aroundEach(async (runTest) => { await runTest(); });
+     `,
     `beforeAll(() => {});
        beforeEach(() => {});
        afterEach(() => {});
@@ -260,6 +277,20 @@ ruleTester.run(rule.name, rule, {
      `,
   ],
   invalid: [
+    {
+      code: `
+        afterAll(() => {});
+        aroundEach(async (runTest) => { await runTest(); });
+        beforeAll(() => {});
+      `,
+      errors: [
+        {
+          messageId: 'reorderHooks',
+          data: { currentHook: 'beforeAll', previousHook: 'afterAll' },
+          line: 4,
+        },
+      ],
+    },
     {
       code: `
        const withDatabase = () => {

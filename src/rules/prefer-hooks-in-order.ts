@@ -43,6 +43,9 @@ export default createEslintRule<Options, MESSAGE_IDS>({
         const currentHook = vitestFnCall.name
         const currentHookIndex = HooksOrder.indexOf(currentHook)
 
+        // `aroundEach` and `aroundAll` have no place in the enforced order
+        if (currentHookIndex === -1) return
+
         if (currentHookIndex < previousHookIndex) {
           context.report({
             messageId: 'reorderHooks',
