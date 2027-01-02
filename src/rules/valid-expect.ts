@@ -1,4 +1,9 @@
-import { AST_NODE_TYPES, TSESLint, TSESTree } from '@typescript-eslint/utils'
+import {
+  ASTUtils,
+  AST_NODE_TYPES,
+  TSESLint,
+  TSESTree,
+} from '@typescript-eslint/utils'
 import {
   createEslintRule,
   FunctionExpression,
@@ -153,6 +158,29 @@ const isAcceptableReturnNode = (
     AST_NODE_TYPES.ArrowFunctionExpression,
     AST_NODE_TYPES.AwaitExpression,
   ].includes(node.type)
+}
+
+/**
+ * Checks if the given node could be a string, as we can't know the type of
+ * most variables and calls
+ */
+const canBeString = (
+  node: TSESTree.Node,
+  context: TSESLint.RuleContext<string, unknown[]>,
+): boolean => {
+  if (
+    isFunction(node) ||
+    node.type === AST_NODE_TYPES.ArrayExpression ||
+    node.type === AST_NODE_TYPES.ObjectExpression
+  )
+    return false
+
+  const staticValue = ASTUtils.getStaticValue(
+    node,
+    context.sourceCode.getScope(node),
+  )
+
+  return !staticValue || typeof staticValue.value === 'string'
 }
 
 export default createEslintRule<
@@ -346,13 +374,11 @@ export default createEslintRule<
           })
         }
 
-        // Expect accepts a literal error message. Poll and element accept options.
+        // Expect accepts an error message. Poll and element accept options.
         const secondArgument = expect.arguments[1]
         const acceptsSecondArgument =
           expect.arguments.length === 2 &&
-          ((secondArgument.type === AST_NODE_TYPES.Literal &&
-            typeof secondArgument.value === 'string') ||
-            secondArgument.type === AST_NODE_TYPES.TemplateLiteral ||
+          (canBeString(secondArgument, context) ||
             vitestFnCall.expectApiName === 'poll' ||
             vitestFnCall.expectApiName === 'element')
 
