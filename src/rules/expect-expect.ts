@@ -59,9 +59,11 @@ export default createEslintRule<Options, MESSAGE_ID>({
     const unchecked: TSESTree.CallExpression[] = []
     const settings = parsePluginSettings(context.settings)
 
-    if (settings.typecheck)
-      assertFunctionNames.push('expectTypeOf', 'assertType')
-    const assertFunctionRegexps = assertFunctionNames.map(buildPatternRegexp)
+    // the options are shared between files, so they must not be changed
+    const assertFunctionRegexps = [
+      ...assertFunctionNames,
+      ...(settings.typecheck ? ['expectTypeOf', 'assertType'] : []),
+    ].map(buildPatternRegexp)
 
     function checkCallExpression(nodes: TSESTree.Node[]) {
       for (const node of nodes) {
