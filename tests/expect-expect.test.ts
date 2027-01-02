@@ -1,4 +1,5 @@
-import { AST_NODE_TYPES } from '@typescript-eslint/utils'
+import { AST_NODE_TYPES, TSESLint } from '@typescript-eslint/utils'
+import { describe, expect, it } from 'vitest'
 import rule from '../src/rules/expect-expect'
 import { ruleTester } from './ruleTester'
 
@@ -310,4 +311,31 @@ it('example', async () => {
       ],
     },
   ],
+})
+
+describe('expect-expect options', () => {
+  it('does not use the `typecheck` setting of another file', () => {
+    const linter = new TSESLint.Linter()
+    const lint = (filename: string) =>
+      linter
+        .verify(
+          'test("types", () => { expectTypeOf({ a: 1 }).toBeObject() })',
+          [
+            {
+              plugins: { vitest: { rules: { [rule.name]: rule } } },
+              rules: { [`vitest/${rule.name}`]: 'error' },
+            },
+            {
+              files: ['types/**'],
+              settings: { vitest: { typecheck: true } },
+            },
+          ],
+          filename,
+        )
+        .map(({ messageId }) => messageId)
+
+    expect(lint('src/foo.js')).toEqual(['noAssertions'])
+    expect(lint('types/foo.js')).toEqual([])
+    expect(lint('src/foo.js')).toEqual(['noAssertions'])
+  })
 })
