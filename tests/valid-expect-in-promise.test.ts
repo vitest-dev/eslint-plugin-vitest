@@ -828,8 +828,82 @@ ruleTester.run(rule.name, rule, {
         return Promise.allSettled([onePromise, twoPromise]);
       });
     `,
+    `
+      test('return await', async () => {
+        const promise = getPromise().then((data) => {
+          expect(data).toEqual('foo');
+        });
+
+        return await promise;
+      });
+    `,
+    `
+      test('return await', async () => {
+        const promise = getPromise().then((data) => {
+          expect(data).toEqual('foo');
+        });
+
+        return await Promise.all([promise, getPromise()]);
+      });
+    `,
+    `
+      test('assigning to something else', async () => {
+        const state = {};
+        let isDone = false;
+
+        const check = getPromise().then((data) => {
+          expect(data).toEqual('foo');
+        });
+
+        isDone = true;
+        state.isDone = true;
+
+        await Promise.all([check]);
+      });
+    `,
   ],
   invalid: [
+    {
+      code: `
+        test('return await', async () => {
+          const promise = getPromise().then((data) => {
+            expect(data).toEqual('foo');
+          });
+
+          return await Promise.any([promise]);
+        });
+      `,
+      errors: [{ messageId: 'expectInFloatingPromise', line: 3, column: 17 }],
+    },
+    {
+      code: `
+        test('assigning to the same variable', async () => {
+          let other;
+          let promise = getPromise().then((data) => {
+            expect(data).toEqual('foo');
+          });
+
+          other = promise = getPromise();
+
+          await promise;
+        });
+      `,
+      errors: [{ messageId: 'expectInFloatingPromise', line: 4, column: 15 }],
+    },
+    {
+      code: `
+        test('assigning to the same variable', async () => {
+          let promise = getPromise().then((data) => {
+            expect(data).toEqual('foo');
+          });
+
+          [promise] = [getPromise()];
+
+          await promise;
+        });
+      `,
+      errors: [{ messageId: 'expectInFloatingPromise', line: 3, column: 15 }],
+    },
     {
       code: `
         const myFn = () => {

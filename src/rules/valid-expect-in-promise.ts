@@ -216,7 +216,12 @@ const isValueAwaitedOrReturned = (
     }
 
     if (node.type === AST_NODE_TYPES.ReturnStatement) {
-      return isPromiseMethodThatUsesValue(node, identifier)
+      return isPromiseMethodThatUsesValue(
+        node.argument?.type === AST_NODE_TYPES.AwaitExpression
+          ? node.argument
+          : node,
+        identifier,
+      )
     }
 
     if (node.type === AST_NODE_TYPES.ExpressionStatement) {
@@ -256,12 +261,23 @@ const isValueAwaitedOrReturned = (
       // (re)assignment changes the runtime value, so if we've not found an
       // await or return already we act as if we've reached the end of the body
       if (node.expression.type === AST_NODE_TYPES.AssignmentExpression) {
+        const { left, right } = node.expression
+
+        // assigning to a property or to another variable leaves ours as it was
+        if (
+          (left.type === AST_NODE_TYPES.MemberExpression ||
+            (isIdentifier(left) && !isIdentifier(left, name))) &&
+          right.type !== AST_NODE_TYPES.AssignmentExpression
+        ) {
+          continue
+        }
+
         // unless we're assigning to the same identifier, in which case
         // we might be chaining off the existing promise value
         if (
-          isIdentifier(node.expression.left, name) &&
-          getNodeName(node.expression.right)?.startsWith(`${name}.`) &&
-          isPromiseChainCall(node.expression.right)
+          isIdentifier(left, name) &&
+          getNodeName(right)?.startsWith(`${name}.`) &&
+          isPromiseChainCall(right)
         ) {
           continue
         }
