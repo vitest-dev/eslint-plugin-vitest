@@ -131,6 +131,12 @@ ruleTester.run(rule.name, rule, {
     'expect(value, "message").toBe(1);',
     'expect(value, `message`).toBe(1);',
     'const message = "message"; expect(value, `${message}`).toBe(1);',
+    'const message = "message"; expect(value, message).toBe(1);',
+    'expect(value, message).toBe(1);',
+    'expect(value, message).to.be.a("string");',
+    'expect(value, "value of " + name).toBe(1);',
+    'expect(value, result.stderr).toBe(1);',
+    'expect(value, inspect(input)).toBe(1);',
     `it('example', () => {
    expect("foo bar").to.include("foo");
 });
@@ -483,7 +489,7 @@ ruleTester.run(rule.name, rule, {
         },
       ],
     },
-    // expect() 2nd argument to be a string literal
+    // expect() 2nd argument is never a string
     {
       code: 'expect("something", true).toEqual("something");',
       errors: [
@@ -524,18 +530,21 @@ ruleTester.run(rule.name, rule, {
         },
       ],
     },
-    // expect(value, "string literal") is valid, but expect(value, variable) is not
-    // because the AST does not have type information for variables
     {
-      code: `const message = "message";
-      expect(1, message).toBe(2);`,
-      errors: [
-        {
-          endColumn: 25,
-          column: 17,
-          messageId: 'tooManyArgs',
-        },
-      ],
+      code: 'const number = 2; expect(1, number).toBe(2);',
+      errors: [{ endColumn: 36, column: 29, messageId: 'tooManyArgs' }],
+    },
+    {
+      code: 'expect("something", { value }).toEqual("something");',
+      errors: [{ endColumn: 31, column: 21, messageId: 'tooManyArgs' }],
+    },
+    {
+      code: 'expect("something", [value]).toEqual("something");',
+      errors: [{ endColumn: 29, column: 21, messageId: 'tooManyArgs' }],
+    },
+    {
+      code: 'expect("something", () => "message").toEqual("something");',
+      errors: [{ endColumn: 37, column: 21, messageId: 'tooManyArgs' }],
     },
     {
       code: 'expect("something");',
@@ -659,7 +668,7 @@ ruleTester.run(rule.name, rule, {
       ],
     },
     {
-      code: 'expect(value, badSecondArg).to.be.a("string");',
+      code: 'expect(value, {}).to.be.a("string");',
       errors: [
         {
           messageId: 'tooManyArgs',

@@ -92,6 +92,7 @@ avoid using asyncMatchers with `expect`:
   expect(1).toBe(1)
   expect(1, 'expect value to be one').toBe(1)
   const message = 'expect value to be one'
+  expect(1, message).toBe(1)
   expect(1, `Error Message: ${message}`).toBe(1)
 
   // ❌ bad
